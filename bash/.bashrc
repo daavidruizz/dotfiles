@@ -50,15 +50,15 @@ alias yaystats='yay -Ps'
 
 # Puerta común: corre el auditor y decide según su código de salida.
 _yay_audit_gate() {
-  aur-audit
-  local rc=$?
-  if ((rc == 2)); then
-    echo "IOC crítico detectado — abortando."
-    return 1
-  elif ((rc == 1)); then
-    read -rp "Cambios sospechosos. ¿Continuar igualmente? [y/N] " ans
-    [[ $ans == [yY] ]] || return 1
-  fi
+    aur-audit
+    local rc=$?
+    if ((rc == 2)); then
+        echo "IOC crítico detectado — abortando."
+        return 1
+    elif ((rc == 1)); then
+        read -rp "Cambios sospechosos. ¿Continuar igualmente? [y/N] " ans
+        [[ $ans == [yY] ]] || return 1
+    fi
 }
 
 yayup() { _yay_audit_gate && yay -Sua "$@"; }   # solo AUR
@@ -75,8 +75,8 @@ PS1="\n\[\e[1;36m\][\$(pwd)]\[\e[0m\]\n\[\e[1;32m\]\u\[\e[0m\]@\[\e[1;34m\]\h\[\
 # ────────────────────────────────────────────────
 
 if [[ "$TERM" == "xterm-kitty" ]] && [[ -z "$FASTFETCH_RUN" ]]; then
-  export FASTFETCH_RUN=1
-  fastfetch
+    export FASTFETCH_RUN=1
+    fastfetch
 fi
 
 # ────────────────────────────────────────────────
@@ -86,3 +86,9 @@ fi
 _host="${HOSTNAME,,}"
 _host="${_host#arch}"
 [[ -f ~/.bashrc_$_host ]] && . ~/.bashrc_$_host
+
+# ────────────────────────────────────────────────
+# PRIVADO — ~/.bashrc_local (no está en el repo)
+# ────────────────────────────────────────────────
+
+[[ -f ~/.bashrc_local ]] && . ~/.bashrc_local
