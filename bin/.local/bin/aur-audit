@@ -1,29 +1,24 @@
 #!/usr/bin/env bash
 #
-# aur-audit — Revisa cambios en paquetes del AUR antes de actualizar con yay.
+# aur-audit - check aur package changes before updating with yay
 #
-# Aprovecha que yay clona cada paquete AUR como repo git en su caché.
-# Para cada paquete con actualización pendiente:
-#   1. Hace `git fetch` (solo lectura: NO toca el working tree ni el estado de yay).
-#   2. Muestra el diff de PKGBUILD / *.install / *.sh entre lo instalado y lo que entra.
-#   3. Escanea el contenido NUEVO buscando IOCs conocidos y patrones sospechosos.
+# yay keeps each aur package as a git repo in its cache, so for every
+# pending update: git fetch, show the PKGBUILD/.install/.sh diff and
+# grep the new version for known iocs and sketchy stuff.
 #
-# Modos:
-#   aur-audit            → audita solo los paquetes AUR con update pendiente (diff + scan)
-#   aur-audit --all      → escanea TODOS los paquetes AUR instalados (sin diff; "¿ya estoy infectado?")
+#   aur-audit          pending updates (diff + scan)
+#   aur-audit --all    scan every installed aur package
 #   aur-audit --help
 #
-# Códigos de salida (útiles para encadenar con un wrapper):
-#   0 → limpio        1 → hallazgos sospechosos        2 → IOC crítico conocido
+# exit codes: 0 clean, 1 suspicious, 2 known ioc
 #
 set -uo pipefail
 
 # ---------------------------------------------------------------------------
-# Configuración
+# Config
 # ---------------------------------------------------------------------------
 
-# Directorio de build de yay (donde clona los repos). Se lee de la config de
-# yay si es posible; si no, se usa el valor por defecto.
+# yay build dir, from yay's config or the default
 YAY_CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/yay/config.json"
 DEFAULT_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/yay"
 if command -v jq >/dev/null 2>&1 && [[ -f "$YAY_CONFIG" ]]; then
@@ -31,38 +26,34 @@ if command -v jq >/dev/null 2>&1 && [[ -f "$YAY_CONFIG" ]]; then
 fi
 CACHE_DIR="${CACHE_DIR:-$DEFAULT_CACHE}"
 
-# Ficheros que se consideran "ejecutables en el proceso de build/install"
-# y que, por tanto, hay que revisar.
+# files that run during build/install
 RELEVANT_GLOB='PKGBUILD *.install *.sh'
 
-# IOCs de las campañas reales contra el AUR (julio 2025 / junio 2026).
-# Coincidencia aquí = CRÍTICO.
+# iocs from the real aur campaigns (jul 2025 / jun 2026), match = critical
 CRITICAL_PATTERNS='atomic-lockfile|js-digest|lockfile-js|chaos[-_]?rat'
 
-# Nombres de paquetes que fueron maliciosos en incidentes conocidos.
-# (Los legítimos son librewolf-bin / zen-browser-bin, sin -fix/-patch.)
+# known malicious package names (legit ones are librewolf-bin / zen-browser-bin)
 KNOWN_BAD_PKGS='librewolf-fix-bin firefox-patch-bin zen-browser-patched-bin'
 
-# Patrones genéricos de riesgo. Coincidencia = SOSPECHOSO (revisar a mano).
-# Nota: source=(...url...) NO dispara esto; buscamos ejecución + red/ofuscación.
+# generic risky patterns, match = suspicious. source=() urls don't count
 SUSPICIOUS_PATTERNS=(
   'curl[^|]*\|[[:space:]]*(ba)?sh'          # curl ... | sh
   'wget[^|]*\|[[:space:]]*(ba)?sh'          # wget ... | sh
   '(ba)?sh[[:space:]]+-c[[:space:]]*.?\$\(' # sh -c "$(...)"
-  '\$\((curl|wget)'                         # $(curl ...) en substitución
-  '\bnpm[[:space:]]+(install|i|ci|exec)\b'  # npm install (vector de las campañas)
+  '\$\((curl|wget)'                         # $(curl ...)
+  '\bnpm[[:space:]]+(install|i|ci|exec)\b'  # npm install
   '\b(bun|bunx)[[:space:]]*(install|x)?\b'  # bun install / bunx
   '\bnpx\b'                                 # npx
-  'base64[[:space:]]+(-d|--decode)'         # decodificar payloads
-  '\beval\b'                                # eval de contenido dinámico
+  'base64[[:space:]]+(-d|--decode)'         # decode payloads
+  '\beval\b'                                # eval
   '/dev/tcp/'                               # reverse shell
-  'python[0-9]?[[:space:]]+-c'              # python -c (one-liners remotos)
-  'crontab|systemctl[[:space:]]+.*enable'   # persistencia
-  '(\.bashrc|autostart|\.config/systemd)'   # persistencia en el perfil de usuario
+  'python[0-9]?[[:space:]]+-c'              # python -c
+  'crontab|systemctl[[:space:]]+.*enable'   # persistence
+  '(\.bashrc|autostart|\.config/systemd)'   # persistence in user config
 )
 
 # ---------------------------------------------------------------------------
-# Colores (solo si es una terminal)
+# Colors
 # ---------------------------------------------------------------------------
 if [[ -t 1 ]]; then
   C_RED=$'\e[1;31m'
@@ -80,26 +71,25 @@ else
   C_RST=''
 fi
 
-# Contadores globales de hallazgos.
+# finding counters
 CRIT_HITS=0
 SUSP_HITS=0
 
 # ---------------------------------------------------------------------------
-# Funciones
+# Functions
 # ---------------------------------------------------------------------------
 
-# Rama por defecto del remoto (el AUR usa 'master').
+# remote default branch, aur uses master
 default_branch() {
   local repo="$1"
   git -C "$repo" rev-parse --abbrev-ref origin/HEAD 2>/dev/null || echo origin/master
 }
 
-# Escanea un directorio con ficheros extraídos. Imprime hallazgos y actualiza
-# los contadores globales.
+# scan a dir of extracted files, updates the counters
 scan_dir() {
   local dir="$1" pkg="$2" hits
 
-  # --- Crítico: IOCs conocidos ---
+  # --- critical: known iocs ---
   hits="$(grep -rEniH -- "$CRITICAL_PATTERNS" "$dir" 2>/dev/null)"
   if [[ -n "$hits" ]]; then
     echo "  ${C_RED}✗ CRÍTICO — IOC de malware conocido:${C_RST}"
@@ -109,7 +99,7 @@ scan_dir() {
     ((CRIT_HITS++))
   fi
 
-  # --- Sospechoso: patrones genéricos de riesgo ---
+  # --- suspicious: generic patterns ---
   local pat found=0
   for pat in "${SUSPICIOUS_PATTERNS[@]}"; do
     hits="$(grep -rEniH -- "$pat" "$dir" 2>/dev/null)"
@@ -130,12 +120,11 @@ scan_dir() {
   fi
 }
 
-# Extrae, en un ref git dado, los ficheros relevantes de nivel superior a un
-# directorio temporal para poder escanearlos.
+# dump the relevant top level files of a git ref to a temp dir
 extract_relevant() {
   local repo="$1" ref="$2" dest="$3" f
   while IFS= read -r f; do
-    # Solo nivel superior (los install scripts del AUR van en la raíz).
+    # top level only, aur install scripts live there
     [[ "$f" == */* ]] && continue
     case "$f" in
     PKGBUILD | *.install | *.sh)
@@ -145,7 +134,7 @@ extract_relevant() {
   done < <(git -C "$repo" ls-tree -r --name-only "$ref" 2>/dev/null)
 }
 
-# Audita un paquete con actualización pendiente: fetch + diff + scan.
+# pending update: fetch + diff + scan
 audit_update() {
   local pkg="$1" repo="$CACHE_DIR/$pkg"
 
@@ -161,12 +150,12 @@ audit_update() {
     fi
   fi
 
-  # Fetch solo actualiza refs remotos (no toca el working tree ni yay).
+  # fetch only touches remote refs
   git -C "$repo" fetch --quiet origin 2>/dev/null
   local branch
   branch="$(default_branch "$repo")"
 
-  # Diff de los ficheros relevantes entre lo instalado (HEAD) y lo entrante.
+  # diff installed (HEAD) vs incoming
   local changed
   changed="$(git -C "$repo" diff --name-only HEAD "$branch" -- $RELEVANT_GLOB 2>/dev/null)"
   if [[ -n "$changed" ]]; then
@@ -177,7 +166,7 @@ audit_update() {
     echo "  ${C_DIM}sin cambios en PKGBUILD/scripts (solo bump de versión)${C_RST}"
   fi
 
-  # Escanea el contenido ENTRANTE.
+  # scan incoming
   local scandir
   scandir="$(mktemp -d)"
   extract_relevant "$repo" "$branch" "$scandir"
@@ -185,7 +174,7 @@ audit_update() {
   rm -rf "$scandir"
 }
 
-# Escanea un paquete ya instalado usando su working tree en caché (modo --all).
+# scan an installed package from its cached tree (--all)
 audit_installed() {
   local pkg="$1" repo="$CACHE_DIR/$pkg"
   echo
@@ -206,7 +195,7 @@ audit_installed() {
   rm -rf "$scandir"
 }
 
-# Comprueba si hay algún paquete de la lista negra instalado.
+# check for blacklisted packages
 check_known_bad() {
   local pkg found=0
   for pkg in $KNOWN_BAD_PKGS; do
@@ -268,7 +257,7 @@ main() {
       audit_installed "$pkg"
     done < <(pacman -Qmq)
   else
-    # Paquetes AUR con actualización pendiente (primera columna de `yay -Qua`).
+    # aur packages with pending updates (first column of yay -Qua)
     local updates
     updates="$(yay -Qua 2>/dev/null | awk 'NF{print $1}')"
     if [[ -z "$updates" ]]; then

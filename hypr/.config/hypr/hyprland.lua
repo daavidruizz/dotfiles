@@ -3,11 +3,11 @@
 
 local D = os.getenv("HOME") .. "/.config/hypr/conf/"
 
--- Obtenemos el hostname
+-- get hostname
 local file = io.open("/proc/sys/kernel/hostname", "r")
 local hostname = ""
 if file then
-	hostname = file:read("*l") -- Lee la primera línea
+	hostname = file:read("*l")
 	file:close()
 end
 

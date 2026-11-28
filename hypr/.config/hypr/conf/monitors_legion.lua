@@ -2,7 +2,7 @@
 ------ MONITORS ------
 ----------------------
 
--- SETUP LEGION — ajusta con: hyprctl monitors
+-- LEGION SETUP, check hyprctl monitors
 
 hl.monitor({
     output      = "eDP-1",

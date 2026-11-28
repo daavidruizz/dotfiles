@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Script para instalar actualizaciones con ventana flotante
+# install updates in a floating window
 #
 
 _checkCommandExists() {
@@ -13,13 +13,13 @@ _checkCommandExists() {
   return
 }
 
-# Función para abrir en ventana flotante
+# open in a floating window
 open_floating_terminal() {
   local script_path="$0"
 
-  # Detectar compositor y abrir ventana flotante
+  # check compositor
   if [[ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]]; then
-    # Hyprland - aplicar reglas dinámicamente
+    # Hyprland
     hyprctl keyword windowrulev2 "float,class:(floating-updates)" 2>/dev/null
     hyprctl keyword windowrulev2 "center,class:(floating-updates)" 2>/dev/null
     hyprctl keyword windowrulev2 "size 900 650,class:(floating-updates)" 2>/dev/null
@@ -55,7 +55,7 @@ open_floating_terminal() {
     fi
 
   else
-    # Fallback para otros WM
+    # other WMs
     if command -v kitty >/dev/null 2>&1; then
       kitty --class="floating-updates" --title="Actualizaciones del Sistema" \
         -o initial_window_width=900 -o initial_window_height=650 \
@@ -76,7 +76,7 @@ open_floating_terminal() {
   fi
 }
 
-# Función de título con estilo
+# title
 show_title() {
   clear
   echo -e "\033[1;36m╔══════════════════════════════════════╗\033[0m"
@@ -85,7 +85,7 @@ show_title() {
   echo
 }
 
-# Función de confirmación
+# confirm
 confirm_update() {
   echo -e "\033[1;33m┌─────────────────────────────────────┐\033[0m"
   echo -e "\033[1;33m│              CONFIRMACIÓN           │\033[0m"
@@ -106,7 +106,7 @@ confirm_update() {
   esac
 }
 
-# Mostrar actualizaciones disponibles
+# show available updates
 show_available_updates() {
   echo -e "\033[1;34m🔍 Buscando actualizaciones disponibles...\033[0m"
   echo
@@ -114,7 +114,7 @@ show_available_updates() {
   local total_updates=0
 
   if [[ $(_checkCommandExists "pacman") == 0 ]]; then
-    # Sistema Arch Linux
+    # Arch
     echo -e "\033[1;35m╭─ ACTUALIZACIONES OFICIALES ─────────────╮\033[0m"
     local official_updates=""
     if command -v checkupdates >/dev/null 2>&1; then
@@ -157,7 +157,7 @@ show_available_updates() {
     echo -e "\033[1;35m╰─────────────────────────────────────────╯\033[0m"
 
   elif [[ $(_checkCommandExists "dnf") == 0 ]]; then
-    # Sistema Fedora
+    # Fedora
     echo -e "\033[1;35m╭─ ACTUALIZACIONES DISPONIBLES ───────────╮\033[0m"
     local updates=$(dnf check-update -q 2>/dev/null | head -15)
     if [[ -n "$updates" ]]; then
@@ -169,7 +169,7 @@ show_available_updates() {
     echo -e "\033[1;35m╰─────────────────────────────────────────╯\033[0m"
 
   elif [[ $(_checkCommandExists "apt") == 0 ]]; then
-    # Sistema Debian/Ubuntu
+    # Debian/Ubuntu
     echo -e "\033[1;35m╭─ ACTUALIZACIONES DISPONIBLES ───────────╮\033[0m"
     sudo apt update -qq 2>/dev/null
     local updates=$(apt list --upgradable 2>/dev/null | grep -v "^Listing" | head -15)
@@ -195,13 +195,13 @@ show_available_updates() {
   echo
 }
 
-# Realizar actualización
+# update
 perform_update() {
   echo -e "\033[1;32m🚀 Iniciando actualización...\033[0m"
   echo -e "\033[1;36m══════════════════════════════════════════════════\033[0m"
 
   if [[ $(_checkCommandExists "pacman") == 0 ]]; then
-    # Sistema Arch Linux
+    # Arch
     echo -e "\033[1;34m📦 Actualizando repositorios oficiales...\033[0m"
     sudo pacman -Syu
 
@@ -218,9 +218,9 @@ perform_update() {
   fi
 }
 
-# Función principal
+# main
 main() {
-  # Si no se ejecuta desde terminal, abrir ventana flotante
+  # not in a terminal -> floating window
   if [ ! -t 0 ]; then
     open_floating_terminal
     exit 0
@@ -240,7 +240,7 @@ main() {
     echo -e "\033[1;32m🎉 ACTUALIZACIÓN COMPLETADA 🎉\033[0m"
     echo -e "\033[1;36m══════════════════════════════════════════════════\033[0m"
 
-    # Recargar Waybar
+    # reload waybar
     pkill -RTMIN+1 waybar 2>/dev/null || pkill -USR1 waybar 2>/dev/null
 
     echo
@@ -254,8 +254,8 @@ main() {
   fi
 }
 
-# Manejar interrupción
+# ctrl+c
 trap 'echo -e "\n\033[1;31m🛑 Interrumpido\033[0m"; exit 1' INT TERM
 
-# Ejecutar
+# run
 main "$@"

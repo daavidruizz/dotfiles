@@ -10,7 +10,7 @@ if [ -z "$URL" ]; then
   exit
 fi
 
-# Solo descarga si la URL cambió
+# only download if the url changed
 LAST_URL=$(cat "$COVER_URL" 2>/dev/null)
 if [ "$URL" != "$LAST_URL" ] || [ ! -f "$COVER" ]; then
   curl -s "$URL" -o "$COVER" 2>/dev/null

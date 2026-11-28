@@ -30,13 +30,13 @@ return {
           use_libuv_file_watcher = true,
 
           filtered_items = {
-            hide_dotfiles = false, -- ← mostrar archivos ocultos siempre
+            hide_dotfiles = false, -- show hidden files
             hide_gitignored = false,
           },
         },
       })
 
-      -- Keymap recomendado de LazyVim
+      -- lazyvim keymap
       vim.keymap.set("n", "<leader>e", ":Neotree toggle<CR>", {
         desc = "Toggle Neo-tree",
       })

@@ -1,13 +1,10 @@
-#
-# ~/.bashrc — se ejecuta en CADA terminal interactiva
-#
-# Solo alias, funciones, prompt. Las variables de entorno van en ~/.bash_profile.
-#
+# ~/.bashrc
+# aliases, functions, prompt. no env vars here
 
 [[ $- != *i* ]] && return
 
 # ────────────────────────────────────────────────
-# ALIASES — general
+# ALIASES
 # ────────────────────────────────────────────────
 
 alias ls='ls --color=auto'
@@ -20,7 +17,7 @@ alias vi='nvim'
 alias hyprconfig='cd ~/.config/hypr && nvim .'
 
 # ────────────────────────────────────────────────
-# ALIASES — pacman
+# ALIASES pacman
 # ────────────────────────────────────────────────
 
 alias pacup='sudo pacman -Sy'
@@ -33,7 +30,7 @@ alias pacclean='sudo pacman -Rns $(pacman -Qdtq)'
 alias paclist='pacman -Qe'
 
 # ────────────────────────────────────────────────
-# ALIASES — yay (AUR)
+# ALIASES yay
 # ────────────────────────────────────────────────
 
 alias yayin='yay -S'
@@ -48,7 +45,7 @@ alias yaypurge='yay -Scc'
 alias yayconf='yay -Pg'
 alias yaystats='yay -Ps'
 
-# Puerta común: corre el auditor y decide según su código de salida.
+# run aur-audit first and bail if it finds something
 _yay_audit_gate() {
     aur-audit
     local rc=$?
@@ -61,8 +58,8 @@ _yay_audit_gate() {
     fi
 }
 
-yayup() { _yay_audit_gate && yay -Sua "$@"; }   # solo AUR
-yayupgr() { _yay_audit_gate && yay -Syu "$@"; } # sistema completo
+yayup() { _yay_audit_gate && yay -Sua "$@"; }   # aur only
+yayupgr() { _yay_audit_gate && yay -Syu "$@"; } # full system
 
 # ────────────────────────────────────────────────
 # PROMPT
@@ -71,7 +68,7 @@ yayupgr() { _yay_audit_gate && yay -Syu "$@"; } # sistema completo
 PS1="\n\[\e[1;36m\][\$(pwd)]\[\e[0m\]\n\[\e[1;32m\]\u\[\e[0m\]@\[\e[1;34m\]\h\[\e[0m\]\$ "
 
 # ────────────────────────────────────────────────
-# FASTFETCH — mostrar al abrir kitty
+# FASTFETCH
 # ────────────────────────────────────────────────
 
 if [[ "$TERM" == "xterm-kitty" ]] && [[ -z "$FASTFETCH_RUN" ]]; then
@@ -80,7 +77,7 @@ if [[ "$TERM" == "xterm-kitty" ]] && [[ -z "$FASTFETCH_RUN" ]]; then
 fi
 
 # ────────────────────────────────────────────────
-# ESPECÍFICO DE LA MÁQUINA — ~/.bashrc_msi / ~/.bashrc_legion
+# PER MACHINE
 # ────────────────────────────────────────────────
 
 _host="${HOSTNAME,,}"
@@ -88,7 +85,7 @@ _host="${_host#arch}"
 [[ -f ~/.bashrc_$_host ]] && . ~/.bashrc_$_host
 
 # ────────────────────────────────────────────────
-# PRIVADO — ~/.bashrc_local (no está en el repo)
+# PRIVATE
 # ────────────────────────────────────────────────
 
 [[ -f ~/.bashrc_local ]] && . ~/.bashrc_local

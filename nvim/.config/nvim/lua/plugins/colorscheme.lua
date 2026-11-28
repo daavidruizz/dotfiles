@@ -1,5 +1,5 @@
 return {
-  -- Tema por defecto: Catppuccin Mocha
+  -- default: catppuccin mocha
   {
     "catppuccin/nvim",
     name = "catppuccin",
@@ -11,7 +11,7 @@ return {
     },
   },
 
-  -- Resto de temas: lazy, solo se cargan al elegirlos (<leader>uC)
+  -- other themes are lazy loaded, pick with <leader>uC
   {
     "Mofiqul/vscode.nvim",
     lazy = true,
@@ -22,7 +22,7 @@ return {
     "rebelot/kanagawa.nvim",
     lazy = true,
     opts = {
-      theme = "wave", -- "wave", "dragon" (más contraste), "lotus" (claro)
+      theme = "wave", -- wave, dragon, lotus
       transparent = false,
     },
   },

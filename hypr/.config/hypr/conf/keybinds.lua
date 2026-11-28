@@ -47,8 +47,7 @@ hl.bind(MAIN_MOD .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(MAIN_MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Media (repeating)
--- Volumen/brillo: OSD de SwayOSD (no genera notificación) + sonido de feedback.
--- -f: suena aunque "No molestar" esté activo. Ver swaync/.config/swaync/scripts/play-sound.sh
+-- volume/brightness: swayosd + sound, -f plays it even with dnd on
 local LEVEL_SOUND = "~/.config/swaync/scripts/play-sound.sh -f audio-volume-change"
 hl.bind(
 	"XF86AudioRaiseVolume",
@@ -73,7 +72,7 @@ hl.bind(
 	{ repeating = true }
 )
 
--- Media (locked — funciona en lockscreen)
+-- Media, also on lockscreen
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })

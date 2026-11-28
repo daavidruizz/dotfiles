@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# wallpaper.sh — gestor unificado de wallpaper
+# wallpaper.sh
 #
-#   wallpaper.sh [select]   selector manual con rofi   (awww)
-#   wallpaper.sh random     imagen estática aleatoria  (awww)
-#   wallpaper.sh video      vídeo aleatorio            (mpvpaper)
+#   wallpaper.sh [select]   pick one with rofi
+#   wallpaper.sh random     random image
+#   wallpaper.sh video      random video
 #
-# Backends: awww para estáticos, mpvpaper para vídeo.
+# awww for images, mpvpaper for videos
 
 # --- Config ---
-WALL_DIR="$HOME/wallpapers"   # imágenes del selector manual (recursivo)
-RANDOM_DIR="$WALL_DIR/random" # imágenes del modo random
-VIDEO_DIR="$WALL_DIR/videos"  # vídeos del modo video
+WALL_DIR="$HOME/wallpapers"   # images for select (recursive)
+RANDOM_DIR="$WALL_DIR/random" # images for random
+VIDEO_DIR="$WALL_DIR/videos"  # videos
 
-# Transición de awww
+# awww transition
 TRANSITION_TYPE="grow"
 TRANSITION_FPS=60
 TRANSITION_DURATION=1
 
-# --- Utilidades ---
+# --- Utils ---
 stop() { pkill "$@" 2>/dev/null || true; }
 monitors() { hyprctl monitors | awk '/^Monitor /{print $2}'; }
 
@@ -27,7 +27,7 @@ find_images() {
     2>/dev/null
 }
 
-# Mata mpvpaper, asegura el daemon de awww y aplica la imagen $1 en todos los monitores
+# kill mpvpaper, make sure awww-daemon is up and set $1 on every monitor
 set_static() {
   stop -9 mpvpaper
   awww query &>/dev/null || {
@@ -41,7 +41,7 @@ set_static() {
     --transition-duration "$TRANSITION_DURATION"
 }
 
-# --- Modos ---
+# --- Modes ---
 mode_select() {
   mapfile -t walls < <(find_images "$WALL_DIR" | sort)
   [ "${#walls[@]}" -eq 0 ] && {
@@ -72,7 +72,7 @@ mode_random() {
 }
 
 mode_video() {
-  stop awww-daemon # sin fondo estático compitiendo detrás del vídeo
+  stop awww-daemon # no image behind the video
   stop -9 mpvpaper
   sleep 0.3
 

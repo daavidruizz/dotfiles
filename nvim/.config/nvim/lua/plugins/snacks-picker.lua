@@ -1,6 +1,5 @@
--- Mostrar dotfiles en el picker de archivos (Espacio Espacio)
--- Este repo vive casi entero bajo carpetas ocultas (hypr/.config/...,
--- bash/.bashrc, etc.), así que sin esto fd las descarta por completo.
+-- show dotfiles in the file picker (<leader><space>),
+-- otherwise fd hides most of this repo
 return {
   "folke/snacks.nvim",
   opts = {

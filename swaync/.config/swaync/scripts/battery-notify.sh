@@ -1,40 +1,35 @@
 #!/bin/bash
 # battery-notify.sh
-# Avisos de batería vía swaync (notificación + sonido).
-#   Batería del sistema (portátil): cargador conectado/desconectado, baja, crítica, completa.
-#   Periféricos (ratón/teclado, scope=Device): baja y crítica.
-# Sin batería de sistema (p. ej. archMSI) solo vigila los periféricos. No hay `if`
-# por máquina: lo que exista en /sys/class/power_supply es lo que se vigila.
+# battery notifications through swaync: charger, low, critical, full,
+# plus mouse/keyboard. the msi has no battery so it just watches
+# peripherals, whatever shows up in /sys/class/power_supply.
 #
-# Umbrales: BAT_LOW (defecto 20) y BAT_CRIT (defecto 10), en %.
-# Categorías (swaync elige el sonido con ellas, ver "scripts" en config_*.json):
-#   power.plugged · power.unplugged · power.low · power.critical · power.full
-#
-# Se lanza desde hypr/conf/autostart.lua.
-# Test sin hardware: POWER_SUPPLY_DIR=<árbol falso con el formato de /sys/class/power_supply>
+# thresholds: BAT_LOW (20) and BAT_CRIT (10)
+# categories: power.plugged, power.unplugged, power.low, power.critical, power.full
+# test: POWER_SUPPLY_DIR=<fake power_supply tree>
 set -u
 
 PS_DIR="${POWER_SUPPLY_DIR:-/sys/class/power_supply}"
 LOW="${BAT_LOW:-20}"
 CRIT="${BAT_CRIT:-10}"
-REARM=5 # histéresis: tras avisar, no se re-arma hasta superar LOW+REARM (o cargar)
+REARM=5 # hysteresis, re-arm above LOW+REARM or when charging
 
-declare -A lvl       # supply → ok|low|crit (último nivel avisado)
-declare -A full_sent # supply → 1 si ya se avisó "completa" en esta carga
+declare -A lvl       # supply -> ok|low|crit, last notified level
+declare -A full_sent # supply -> 1 if full was already sent this charge
 ac_prev=""
-QUIET=0 # 1 = solo inicializa estado, sin avisar (primera pasada al arrancar)
+QUIET=0 # 1 = first pass, just init state
 
 rd() { [[ -r "$1" ]] && cat "$1"; }
 
-notify() { # <categoría> <urgencia> <icono> <título> <cuerpo> [id-sincronizado]
+notify() { # <category> <urgency> <icon> <title> <body> [sync-id]
 	((QUIET)) && return 0
 	local args=(-a "Batería" -c "$1" -u "$2" -i "$3")
 	[[ -n "${6:-}" ]] && args+=(-h "string:x-canonical-private-synchronous:$6")
 	notify-send "${args[@]}" "$4" "$5"
 }
 
-# Porcentaje: de `capacity`, o estimado con `capacity_level` (p. ej. el ratón Logitech)
-capacity() { # <dir> → número, o vacío si no hay dato
+# percentage from capacity, or guessed from capacity_level (logitech mouse)
+capacity() { # <dir> -> number or empty
 	local c
 	c="$(rd "$1/capacity")"
 	if [[ -n "$c" ]]; then
@@ -48,7 +43,7 @@ capacity() { # <dir> → número, o vacío si no hay dato
 	esac
 }
 
-# "17 %" si hay porcentaje real; "nivel bajo" / "nivel crítico" si solo hay capacity_level
+# "17 %", or "nivel bajo" / "nivel crítico" if there's only capacity_level
 level_text() { # <dir> <cap> <low|crit>
 	if [[ -n "$(rd "$1/capacity")" ]]; then
 		echo "$2 %"
@@ -63,7 +58,7 @@ check() {
 	local d type name scope status cap label prev new
 	local ac=0 have_ac=0 sys_dir=""
 
-	# 1) cargadores y batería del sistema
+	# 1) chargers and system battery
 	for d in "$PS_DIR"/*; do
 		[[ -d "$d" ]] || continue
 		type="$(rd "$d/type")"
@@ -92,7 +87,7 @@ check() {
 		ac_prev="$ac"
 	fi
 
-	# 2) niveles: batería del sistema y periféricos
+	# 2) levels
 	for d in "$PS_DIR"/*; do
 		[[ -d "$d" ]] || continue
 		[[ "$(rd "$d/type")" == Battery ]] || continue
@@ -109,7 +104,7 @@ check() {
 			label="Batería"
 		fi
 
-		# completa (solo batería del sistema, una vez por carga)
+		# full, once per charge
 		if [[ "$scope" != Device ]]; then
 			if [[ "$status" == Full ]]; then
 				if [[ -z "${full_sent[$name]:-}" ]]; then
@@ -122,7 +117,7 @@ check() {
 			fi
 		fi
 
-		# baja / crítica
+		# low / critical
 		prev="${lvl[$name]:-ok}"
 		if [[ "$status" == Charging || "$status" == Full ]] || ((cap > LOW + REARM)); then
 			lvl[$name]=ok
@@ -148,14 +143,14 @@ main() {
 	check
 	QUIET=0
 
-	# Despierta con eventos de udev (enchufar/desenchufar) o cada 60 s (niveles)
+	# wake up on udev events or every 60s
 	exec 3< <(udevadm monitor --udev --subsystem-match=power_supply 2>/dev/null)
 	local rc
 	while true; do
 		read -r -t 60 <&3
 		rc=$?
-		((rc == 0)) && sleep 0.5 # agrupa ráfagas de eventos
-		((rc == 1)) && sleep 60  # udevadm terminó (EOF): solo sondeo
+		((rc == 0)) && sleep 0.5 # group event bursts
+		((rc == 1)) && sleep 60  # udevadm died, just poll
 		check
 	done
 }

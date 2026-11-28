@@ -1,26 +1,19 @@
-/* ROFI — misma apariencia que el resto del sistema (waybar / swaync / hyprland).
-   Tema autónomo (no importa rounded-template). Valores tomados de:
-     - waybar/style.css : negro translúcido rgba(0,0,0,0.6), radio 8 en píldoras,
-                          hover blanco 0.1, seleccionado blanco 0.15-0.3, rojo #f38ba8,
-                          fuente JetBrainsMono Nerd Font Mono
-     - hypr appearance  : rounding 15 para contenedores
-     - Nord (rofi/hyprlock anterior): texto secundario #D8DEE9, acento #88C0D0
-   El blur lo aplica Hyprland (layer_rule "rofi" en appearance.lua), no rofi. */
+/* rofi glass theme, same look as waybar/swaync. blur comes from hyprland's layer_rule */
 
 * {
     font:   "JetBrainsMono Nerd Font Mono 12";
 
-    bg0:    #00000099;   /* fondo: rgba(0,0,0,0.6) como las píldoras de waybar */
-    bg1:    #ffffff1a;   /* entry / hover: rgba(255,255,255,0.1) */
-    bg2:    #ffffff26;   /* seleccionado: rgba(255,255,255,0.15) */
-    bd0:    #ffffff26;   /* borde: rgba(255,255,255,0.15), como el de swaync */
+    bg0:    #00000099;   /* waybar pill bg */
+    bg1:    #ffffff1a;   /* entry / hover */
+    bg2:    #ffffff26;   /* selected */
+    bd0:    #ffffff26;   /* border, same as swaync */
 
     fg0:    #ffffff;
-    fg1:    #d8dee9;     /* secundario (Nord, como hyprlock) */
-    fg2:    #6c7086;     /* placeholder / deshabilitado (waybar) */
+    fg1:    #d8dee9;     /* secondary (nord) */
+    fg2:    #6c7086;     /* placeholder / disabled */
 
-    accent: #88c0d0;     /* entradas activas (Nord) */
-    urgent: #f38ba8;     /* alertas (waybar) */
+    accent: #88c0d0;     /* active (nord) */
+    urgent: #f38ba8;     /* urgent */
 
     background-color:   transparent;
     text-color:         @fg0;

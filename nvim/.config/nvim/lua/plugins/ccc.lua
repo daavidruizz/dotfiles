@@ -1,19 +1,18 @@
 return {
   "uga-rosa/ccc.nvim",
-  -- Esto asegura que el plugin se cargue automáticamente al abrir cualquier archivo
+  -- load on any file
   event = { "BufReadPost", "BufNewFile" },
   config = function()
     local ccc = require("ccc")
 
     ccc.setup({
       highlighter = {
-        auto_enable = true, -- Resalta los colores automáticamente
-        lsp = true, -- Soporte para colores detectados por LSP
+        auto_enable = true, -- highlight colors
+        lsp = true, -- lsp colors
       },
     })
 
-    -- Atajo de teclado: Espacio + c + p abre el selector de color interactivo
-    -- (no usar <leader>c a secas: es el prefijo del grupo "code" de LazyVim)
+    -- <leader>cp opens the picker (<leader>c alone is lazyvim's code group)
     vim.keymap.set("n", "<leader>cp", "<cmd>CccPick<cr>", { desc = "Selector de Color (CCC)" })
   end,
 }

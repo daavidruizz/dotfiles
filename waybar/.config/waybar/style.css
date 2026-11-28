@@ -65,7 +65,7 @@
   font-size: 16px;
 }
 
-/* Bluetooth estados */
+/* Bluetooth states */
 #bluetooth.connected    { color: #a6e3a1; }
 #bluetooth.disconnected { color: #ffffff; }
 #bluetooth.disabled     { color: #6c7086; }

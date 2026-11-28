@@ -1,18 +1,16 @@
 #!/bin/bash
 # migrate-to-stow.sh
-# Reorganiza la estructura de dotfiles de "flat" a estructura GNU Stow.
+# move the dotfiles from a flat layout to a stow layout
 #
-# ANTES (estructura actual):
+# before:
 #   dotfiles/hypr/hyprland.conf
 #
-# DESPUÉS (estructura stow):
+# after:
 #   dotfiles/hypr/.config/hypr/hyprland.conf
 #
-# IMPORTANTE: Este script NO toca ~/.config/ ni crea ningún symlink.
-#             Solo reorganiza los archivos dentro de ~/dotfiles/.
-#             Ejecutar manualmente cuando estés listo.
+# doesn't touch ~/.config or create links, only moves stuff inside ~/dotfiles
 #
-# USO: bash migrate-to-stow.sh [--dry-run]
+# usage: bash migrate-to-stow.sh [--dry-run]
 #
 set -euo pipefail
 
@@ -40,16 +38,12 @@ $DRY_RUN && log " MODO: DRY RUN (no se mueve nada)"
 log "════════════════════════════════════════════"
 
 # -------------------------------------------------------
-# Función genérica: mueve contenido a estructura stow
-# move_to_stow <modulo> <destino_relativo_al_home>
-#
-# Ejemplo:
-#   move_to_stow "hypr" ".config/hypr"
-#   mueve dotfiles/hypr/*.conf → dotfiles/hypr/.config/hypr/
+# move_to_stow <module> <dest relative to home>
+# e.g. move_to_stow "hypr" ".config/hypr"
 # -------------------------------------------------------
 move_to_stow() {
-  local module="$1"        # nombre del directorio en dotfiles/
-  local dest_rel="$2"      # ruta relativa a $HOME donde vive el config
+  local module="$1"        # dir name in dotfiles/
+  local dest_rel="$2"      # path relative to $HOME
 
   local src="$DOTFILES/$module"
   local stow_dest="$DOTFILES/$module/$dest_rel"
@@ -62,15 +56,15 @@ move_to_stow() {
     return
   fi
 
-  # Crear estructura de destino
+  # create dest
   run mkdir -p "$stow_dest"
 
-  # Mover todos los archivos/dirs excepto el propio destino y los install.sh
+  # move everything except the dest and install.sh
   for item in "$src"/*; do
     local name
     name="$(basename "$item")"
 
-    # Saltar: el propio directorio stow destino, install.sh y archivos .log
+    # skip the dest dir, install.sh and .log files
     if [[ "$name" == ".config" || "$name" == ".local" || \
           "$name" == "install.sh" || "$name" == *.log ]]; then
       log "  [SKIP] $name (protegido)"
@@ -85,8 +79,7 @@ move_to_stow() {
 }
 
 # -------------------------------------------------------
-# Caso especial para rofi: tiene archivos en .config/rofi
-# Y también en .local/share/rofi/themes (mismo package)
+# rofi: .config/rofi and .local/share/rofi/themes in the same package
 # -------------------------------------------------------
 migrate_rofi() {
   local src="$DOTFILES/rofi"
@@ -104,7 +97,7 @@ migrate_rofi() {
   done
   [ -d "$src/template" ] && run mv "$src/template" "$stow_config/template" && log "  [MOVE] template/ → .config/rofi/template/"
 
-  # Duplicar temas en .local/share también (rofi los busca ahí)
+  # copy the themes to .local/share too, rofi looks there
   for f in launchpad.rasi rounded-nord-dark.rasi; do
     if [ -f "$stow_config/$f" ]; then
       run cp "$stow_config/$f" "$stow_themes/$f"
@@ -116,8 +109,7 @@ migrate_rofi() {
 }
 
 # -------------------------------------------------------
-# Caso especial para gtk: gtk-2.0, gtk-3.0, gtk-4.0 y nwg-look
-# todo bajo el mismo package "gtk"
+# gtk: gtk-2.0, gtk-3.0, gtk-4.0 and nwg-look in one package
 # -------------------------------------------------------
 migrate_gtk() {
   local src="$DOTFILES/gtk"
@@ -138,7 +130,7 @@ migrate_gtk() {
 }
 
 # -------------------------------------------------------
-# Wallpapers: van a ~/wallpapers/ y ~/Pictures/ (no ~/.config)
+# Wallpapers go to ~/wallpapers/ and ~/Pictures/
 # -------------------------------------------------------
 migrate_wallpapers() {
   local src="$DOTFILES/wallpapers"
@@ -151,7 +143,7 @@ migrate_wallpapers() {
 }
 
 # -------------------------------------------------------
-# EJECUCIÓN
+# RUN
 # -------------------------------------------------------
 
 move_to_stow "hypr"         ".config/hypr"

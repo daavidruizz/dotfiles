@@ -30,8 +30,7 @@ hl.window_rule({ match = { title = "^(Calendar)$" }, float = true, center = true
 hl.window_rule({ match = { title = "^(Calculator)$" }, float = true, center = true, size = { 400, 500 } })
 
 -- File manager
--- "[Tt]hunar" porque la activación por D-Bus (org.freedesktop.FileManager1 / thunar.service,
--- usada por Nextcloud y "Abrir carpeta contenedora") lanza /usr/bin/Thunar con T mayúscula
+-- [Tt]hunar: opened over dbus (nextcloud, "open containing folder") the class is Thunar
 hl.window_rule({ match = { class = "^[Tt]hunar$" }, float = true, center = true, size = { 1200, 800 } })
 
 -- Generic floating
@@ -112,7 +111,7 @@ hl.window_rule({
 	--size = "30% 30%",
 	workspace = "special:sp_bitwarden silent",
 	--no_close_for = 9999999,
-}) --todo arreglar %
+}) --todo fix %
 hl.window_rule({
 	match = { class = "^(org.mozilla.Thunderbird)$" },
 	workspace = "special:sp_bitwarden silent",

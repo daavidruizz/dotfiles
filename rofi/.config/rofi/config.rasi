@@ -1,7 +1,7 @@
 
 @theme "~/.config/rofi/template/glass.rasi"
 
-// Tema anterior (Nord opaco):
+// old nord theme:
 //@theme "~/.config/rofi/template/rounded-nord-dark.rasi"
 
 //@theme "~/.local/share/rofi/themes/launchpad.rasi"

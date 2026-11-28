@@ -1,12 +1,8 @@
 #!/bin/bash
-# play-sound.sh [-f] <nombre>
-# Reproduce un sonido del tema freedesktop (paquete sound-theme-freedesktop).
-#   -f   suena aunque "No molestar" esté activo (feedback de teclas volumen/brillo)
-#
-# Sobrescribible: ~/.local/share/sounds/<nombre>.{oga,ogg,wav} tiene prioridad.
-# Depuración:     touch ~/.cache/play-sound.debug  → registra en ~/.cache/play-sound.log
-#
-# Lo llaman swaync ("scripts" en config_*.json) y los atajos de volumen/brillo.
+# play-sound.sh [-f] <name>
+# plays a freedesktop theme sound, -f ignores dnd
+# ~/.local/share/sounds/<name>.{oga,ogg,wav} overrides it
+# debug: touch ~/.cache/play-sound.debug, logs to ~/.cache/play-sound.log
 
 force=false
 [[ "${1:-}" == "-f" ]] && {
@@ -38,5 +34,5 @@ if ! $force && [[ "$dnd" == "true" ]]; then
 	exit 0
 fi
 
-# flock -n: si ese mismo sonido ya está sonando (teclas en repetición) no se apila
+# flock -n so the same sound doesn't stack when holding a key
 exec flock -n "${XDG_RUNTIME_DIR:-/tmp}/play-sound-$name.lock" pw-play "$file"

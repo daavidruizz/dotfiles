@@ -1,14 +1,7 @@
-/* swaync — misma apariencia que el resto del sistema.
-   swaync carga antes /etc/xdg/swaync/style.css; aquí solo se sobrescribe lo
-   necesario. Valores tomados de:
-     - waybar/style.css : píldoras rgba(0,0,0,0.6), radio 8, hover blanco 0.1,
-                          activo blanco 0.3, rojo #f38ba8, fuente JetBrainsMono
-     - hypr appearance  : rounding 15 + blur (layer_rule swaync-* en appearance.lua)
-     - rofi (Nord)      : texto secundario #D8DEE9, acento #88C0D0
-   El blur lo aplica Hyprland (no GTK): por eso los fondos son translúcidos. */
+/* swaync, same look as waybar/rofi. the blur comes from hyprland's layer_rule */
 
 :root {
-  /* Fondos: mismo negro translúcido que las píldoras de waybar */
+  /* backgrounds, same as the waybar pills */
   --cc-bg: rgba(0, 0, 0, 0.6);
   --noti-bg: 0, 0, 0;
   --noti-bg-alpha: 0.6;
@@ -22,7 +15,7 @@
   --text-color-disabled: #6c7086;
   --bg-selected: #88c0d0;
 
-  /* Formas: rounding 15 de Hyprland para contenedores, 8 para botones/píldoras */
+  /* rounding 15 for containers like hyprland, 8 for buttons */
   --border-radius: 15px;
   --border: 1px solid var(--noti-border-color);
 
@@ -36,18 +29,18 @@
   font-weight: 500;
 }
 
-/* Que los popups no queden solapados con waybar (alto ~49px) */
+/* keep popups below waybar (~49px) */
 .floating-notifications {
   padding-top: 18px;
   padding-right: 10px;
 }
 
-/* Aire entre el borde y el texto (por defecto 4px: el texto se pegaba al borde) */
+/* more padding, default 4px was too tight */
 .notification-row .notification-background .notification .notification-default-action {
   padding: 10px 14px;
 }
 
-/* Texto secundario (como rofi/hyprlock) */
+/* secondary text */
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
   color: #d8dee9;
 }
@@ -57,7 +50,7 @@
   font-weight: normal;
 }
 
-/* Críticas: mismo rojo que los estados de alerta de waybar */
+/* critical, same red as waybar */
 .notification-row .notification-background .notification.critical {
   border: 1px solid rgba(243, 139, 168, 0.8);
 }
@@ -66,12 +59,12 @@
   color: #f38ba8;
 }
 
-/* Panel de control: contenedor con el mismo borde/redondeo que las ventanas */
+/* control center */
 .control-center {
   border: var(--border);
 }
 
-/* Tarjetas dentro del panel: como las píldoras de waybar sobre fondo oscuro */
+/* cards inside the panel */
 .control-center .control-center-list .notification {
   box-shadow: none;
 }
@@ -85,18 +78,18 @@
   border-radius: 8px;
 }
 
-/* Grupos apilados: la tarjeta superior opaca para que no se transparente la de debajo */
+/* stacked groups: top card opaque so the one below doesn't show through */
 .control-center .notification-group.collapsed .notification-row .notification {
   background: rgb(28, 28, 28);
 }
 
-/* Sin franja gris a ancho completo al enfocar (foco de teclado) */
+/* no grey bar on keyboard focus */
 .notification-row:focus,
 .notification-group:focus {
   background: transparent;
 }
 
-/* Botones (Borrar todo, cerrar, acciones): botones de workspaces de waybar */
+/* buttons, like the waybar workspaces */
 .widget-title > button,
 .notification-action > button,
 .notification-group .notification-group-buttons button {
@@ -114,7 +107,7 @@
   color: #000000;
 }
 
-/* Título y "No molestar" */
+/* title and dnd */
 .widget-title > label {
   font-size: 1.2rem;
   font-weight: 600;
@@ -139,7 +132,7 @@
   border-radius: 8px;
 }
 
-/* Barras de volumen y brillo (arriba del panel): píldora de waybar + acento Nord */
+/* volume/brightness sliders */
 .widget-volume,
 .widget-slider {
   background: rgba(255, 255, 255, 0.06);

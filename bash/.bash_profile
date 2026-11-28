@@ -1,12 +1,8 @@
-#
-# ~/.bash_profile — se ejecuta UNA vez, al hacer login (TTY / ssh)
-#
-# Aquí van las variables de entorno: Hyprland y todo lo que lances
-# desde él las hereda. Lo interactivo (alias, prompt…) va en ~/.bashrc.
-#
+# ~/.bash_profile
+# login shell, env vars go here so hyprland inherits them
 
 # ────────────────────────────────────────────────
-# EXPORTS — comunes a todas las máquinas
+# EXPORTS
 # ────────────────────────────────────────────────
 
 export PATH="$HOME/.local/bin:$PATH"
@@ -14,7 +10,7 @@ export PATH="$HOME/.local/bin:$PATH"
 export FILE_MANAGER=thunar
 export XDG_FILE_MANAGER=thunar
 
-# Locale del sistema
+# locale
 if [ -f /etc/locale.conf ]; then
   set -a
   . /etc/locale.conf
@@ -22,8 +18,7 @@ if [ -f /etc/locale.conf ]; then
 fi
 
 # ────────────────────────────────────────────────
-# EXPORTS — específicos de la máquina
-#   archMSI → ~/.bash_profile_msi, archLEGION → ~/.bash_profile_legion
+# EXPORTS per machine
 # ────────────────────────────────────────────────
 
 _host="${HOSTNAME,,}"
@@ -31,12 +26,12 @@ _host="${_host#arch}"
 [[ -f ~/.bash_profile_$_host ]] && . ~/.bash_profile_$_host
 
 # ────────────────────────────────────────────────
-# HYPRLAND — arrancar en TTY1 (después de los exports)
+# HYPRLAND on TTY1
 # ────────────────────────────────────────────────
 
 if [[ -z $DISPLAY && -z $WAYLAND_DISPLAY && $XDG_VTNR == 1 ]]; then
   exec start-hyprland
 fi
 
-# Resto de TTYs / ssh: cargar la config interactiva
+# other ttys / ssh
 [[ -f ~/.bashrc ]] && . ~/.bashrc

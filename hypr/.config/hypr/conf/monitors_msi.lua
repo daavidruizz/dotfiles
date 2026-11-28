@@ -2,8 +2,8 @@
 ------ MONITORS ------
 ----------------------
 
--- SETUP MSI (2x 2560x1440@180Hz + TV deshabilitada)
--- DEFAULT: descomentar en PC nuevo si no se conoce la config exacta
+-- MSI SETUP: 2x 2560x1440@180 + TV disabled
+-- DEFAULT: uncomment on a new pc
 
 hl.monitor({
 	output = "DP-2",

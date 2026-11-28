@@ -1,14 +1,14 @@
 #!/bin/bash
-# install.sh - Setup completo del entorno Hyprland (vía GNU Stow)
+# install.sh - sets everything up with stow
 #
-# USO:
-#   bash install.sh                           # instala todo
-#   bash install.sh --only hypr waybar kitty  # solo esos módulos
-#   bash install.sh --dry-run                 # simula sin aplicar nada
-#   bash install.sh --stow-only               # solo fuentes + stow + wallpapers
-#   bash install.sh --stow-only --only hypr   # igual pero solo ese módulo
+# usage:
+#   bash install.sh                           # everything
+#   bash install.sh --only hypr waybar kitty  # just those modules
+#   bash install.sh --dry-run                 # dry run
+#   bash install.sh --stow-only               # fonts + stow + wallpapers
+#   bash install.sh --stow-only --only hypr   # same, one module
 #
-# LOG: se guarda en install.log (en el directorio del script)
+# log goes to install.log
 
 set -uo pipefail
 
@@ -21,7 +21,7 @@ declare -a FAILED=()
 declare -a ALL_MODULES=(hypr waybar swaync rofi nwg-dock kitty wlogout hyprshutdown thunar easyeffects fastfetch btop gtk nvim swayosd vim yazi bash qt environment.d bin)
 
 # -------------------------------------------------------
-# Menú interactivo (solo si no se pasan argumentos)
+# interactive menu if no args
 # -------------------------------------------------------
 if [[ $# -eq 0 ]]; then
   echo ""
@@ -59,7 +59,7 @@ if [[ $# -eq 0 ]]; then
 fi
 
 # -------------------------------------------------------
-# Parse argumentos (modo no interactivo)
+# parse args
 # -------------------------------------------------------
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -97,8 +97,7 @@ fail() {
 skip() { log "  [SKIP] $1"; }
 info() { log "  [INFO] $1"; }
 
-# Ejecuta un comando, envía stdout+stderr a terminal Y al log.
-# Retorna el exit code del comando (no el de tee).
+# run a command, output to terminal + log, returns the command's exit code
 run() {
   log "  CMD: $*"
   $DRY_RUN && return 0
@@ -134,7 +133,7 @@ else
 fi
 
 # -------------------------------------------------------
-# 1. PAQUETES PACMAN
+# 1. PACMAN PACKAGES
 # -------------------------------------------------------
 if ! $STOW_ONLY; then
   log ""
@@ -181,7 +180,7 @@ else
 fi
 
 # -------------------------------------------------------
-# 2. PAQUETES AUR
+# 2. AUR PACKAGES
 # -------------------------------------------------------
 if ! $STOW_ONLY; then
   log ""
@@ -226,7 +225,7 @@ else
 fi
 
 # -------------------------------------------------------
-# 2b. PLUGINS DE HYPRLAND (solo archMSI): hyprglass vía hyprpm
+# 2b. HYPRLAND PLUGINS (hyprglass, msi)
 # -------------------------------------------------------
 MACHINE="$(cat /proc/sys/kernel/hostname 2>/dev/null)"
 if ! $STOW_ONLY; then
@@ -240,7 +239,7 @@ if ! $STOW_ONLY; then
   elif ! run sudo pacman -S --needed --noconfirm hyprpm; then
     fail "hyprpm (pacman)"
   elif ! hyprctl version &>/dev/null; then
-    # hyprpm obtiene la versión de Hyprland con hyprctl: necesita una sesión en marcha
+    # hyprpm needs hyprland running
     info "Hyprland no está en ejecución: hyprpm no puede compilar plugins desde un TTY"
     info "Tras iniciar sesión ejecuta:"
     info "  hyprpm update && hyprpm add $HYPRGLASS_URL && hyprpm enable hyprglass"
@@ -260,8 +259,7 @@ if ! $STOW_ONLY; then
       fail "hyprglass (hyprpm add)"
     fi
 
-    # enable marca el plugin como habilitado (pide sudo); en cada arranque lo carga
-    # `hyprpm reload -n` desde conf/autostart.lua (solo archMSI)
+    # enable needs sudo, autostart loads it with hyprpm reload -n
     if run hyprpm enable hyprglass; then
       ok "hyprglass habilitado"
     else
@@ -274,7 +272,7 @@ else
 fi
 
 # -------------------------------------------------------
-# 3. FUENTES BUNDLED
+# 3. BUNDLED FONTS
 # -------------------------------------------------------
 log ""
 log "==> [3/5] Fuentes bundled..."
@@ -303,7 +301,7 @@ else
 fi
 
 # -------------------------------------------------------
-# 4. SYMLINKS VÍA STOW
+# 4. STOW
 # -------------------------------------------------------
 log ""
 log "==> [4/5] Creando symlinks con stow..."
@@ -335,7 +333,7 @@ stow_module() {
     return
   fi
 
-  # Backup de directorios reales que stow querría convertir en symlinks
+  # backup real dirs that stow wants to turn into links
   local bak_ts
   bak_ts="$(date +%Y%m%d_%H%M%S)"
   for base in .config .local/share .local/bin; do
@@ -357,7 +355,7 @@ stow_module() {
     done
   done
 
-  # Eliminar archivos/symlinks que colisionan con lo que stow quiere crear
+  # remove files/links that collide with stow
   log "  Resolviendo conflictos para $module..."
   while IFS= read -r -d '' pkg_file; do
     local rel="${pkg_file#"$stow_dir/"}"
@@ -395,16 +393,14 @@ for module in "${MODULES[@]}"; do
   stow_module "$module"
 done
 
-# swaync: ~/.config/swaync/config.json es un enlace a la variante de la máquina
-# (config_msi.json / config_legion.json). No se versiona (.gitignore) porque es
-# distinto en cada máquina, y swaync (también activado por D-Bus/systemd, sin
-# argumentos) siempre lee ese nombre.
+# swaync: config.json links to config_msi/config_legion, not in git.
+# swaync always reads config.json, dbus starts it without args
 link_swaync_config() {
   local machine variant dir="$DOTFILES/swaync/.config/swaync"
   machine="$(cat /proc/sys/kernel/hostname 2>/dev/null)"
   case "$machine" in
   archLEGION) variant="legion" ;;
-  *) variant="msi" ;; # archMSI y máquina desconocida (igual que hyprland.lua)
+  *) variant="msi" ;; # msi or unknown, same as hyprland.lua
   esac
   [ -d "$dir" ] || return 0
   if run ln -sfn "config_${variant}.json" "$dir/config.json"; then
@@ -419,7 +415,7 @@ for module in "${MODULES[@]}"; do
 done
 
 # -------------------------------------------------------
-# 5. WALLPAPERS (copia directa, no stow)
+# 5. WALLPAPERS (copied, not stowed)
 # -------------------------------------------------------
 log ""
 log "==> [5/5] Wallpapers..."
@@ -462,7 +458,7 @@ run mkdir -p "$HOME/Pictures/Screenshots"
 ok "Pictures/Screenshots/"
 
 # -------------------------------------------------------
-# SYMLINKS DE ICONOS (Qt necesita Adwaita en ~/.local)
+# ICON SYMLINKS, qt wants adwaita in ~/.local
 # -------------------------------------------------------
 log ""
 log "==> Symlink iconos Adwaita para Qt..."
@@ -484,7 +480,7 @@ else
 fi
 
 # -------------------------------------------------------
-# FUENTES
+# FONTS
 # -------------------------------------------------------
 log ""
 log "==> FONTS..."
@@ -493,7 +489,7 @@ FONTS_DST="$HOME/.local/share/fonts"
 cp -p "$FONTS_SRC"/* "$FONTS_DST"
 
 # -------------------------------------------------------
-# RESUMEN FINAL
+# SUMMARY
 # -------------------------------------------------------
 log ""
 log "════════════════════════════════════════════════════"

@@ -2,10 +2,10 @@
 --- WORKSPACES ---
 ------------------
 
--- Apps al inicio
+-- startup apps
 --hl.exec_once("hypridle -c ~/.config/hypr/hypridle_legion.conf")
 
--- SETUP LEGION — ajusta según monitores conectados
+-- LEGION SETUP, depends on what's plugged in
 hl.workspace_rule({ workspace = "1", monitor = "eDP-1", persistent = true })
 hl.workspace_rule({ workspace = "2", monitor = "eDP-1", persistent = true })
 hl.workspace_rule({ workspace = "3", monitor = "eDP-1", persistent = true })

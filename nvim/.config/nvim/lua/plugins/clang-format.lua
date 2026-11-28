@@ -1,5 +1,4 @@
--- Formato C/C++ con clang-format y un estilo global (Allman),
--- independiente de dónde esté el archivo (incluido el montaje sshfs)
+-- clang-format with a global Allman style, wherever the file is (sshfs too)
 return {
   {
     "mason-org/mason.nvim",
@@ -14,8 +13,8 @@ return {
       },
       formatters = {
         ["clang-format"] = {
-          -- ReflowComments: false → no reescribe los comentarios (no rompe código comentado)
-          -- ColumnLimit: 120 → más margen antes de partir líneas (LLVM trae 80)
+          -- ReflowComments false so it leaves commented code alone
+          -- ColumnLimit 120, llvm default is 80
           prepend_args = {
             "--style={BasedOnStyle: LLVM, BreakBeforeBraces: Allman, IndentWidth: 4, ReflowComments: false, ColumnLimit: 120}",
           },

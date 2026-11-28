@@ -23,7 +23,7 @@ hl.config({
 		fullscreen_opacity = 1.0,
 
 		blur = {
-			enabled = (MACHINE == MSI), --TRUE SI MSI
+			enabled = (MACHINE == MSI), --TRUE IF MSI
 			size = 4,
 			passes = 4,
 			new_optimizations = true,
@@ -65,11 +65,10 @@ hl.config({
 
 -- Layer rules
 hl.layer_rule({ match = { namespace = "waybar" }, blur = true })
--- ignore_alpha: el blur sigue el redondeo del tema (esquinas transparentes)
+-- ignore_alpha so the blur follows the rounded corners
 hl.layer_rule({ match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.3 })
 hl.layer_rule({ match = { namespace = "nwg-dock-hyprland" }, blur = true })
--- swaync cubre toda la pantalla (layer-shell-cover-screen): ignore_alpha hace que
--- solo se difumine donde hay tarjeta dibujada y no la pantalla entera
+-- swaync covers the whole screen, ignore_alpha keeps the blur on the cards only
 hl.layer_rule({ match = { namespace = "swaync-control-center" }, blur = true, ignore_alpha = 0.3 })
 hl.layer_rule({ match = { namespace = "swaync-notification-window" }, blur = true, ignore_alpha = 0.3 })
 

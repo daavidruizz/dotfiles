@@ -4,9 +4,8 @@
 
 vim.opt.clipboard = "unnamedplus"
 
--- Indentación de 4 espacios al escribir (LazyVim trae 2 por defecto),
--- igual que el IndentWidth: 4 de clang-format
-vim.opt.tabstop = 4 -- un tab se ve como 4 columnas
-vim.opt.shiftwidth = 4 -- tamaño de cada nivel de indentación (Enter, >>, <<)
-vim.opt.softtabstop = 4 -- Tab/Backspace en modo insertar avanzan/borran 4
-vim.opt.expandtab = true -- insertar espacios, no caracteres tab
+-- 4 space indent like clang-format (lazyvim uses 2)
+vim.opt.tabstop = 4 -- tab width
+vim.opt.shiftwidth = 4 -- indent width
+vim.opt.softtabstop = 4 -- tab/backspace in insert mode
+vim.opt.expandtab = true -- spaces, no tabs

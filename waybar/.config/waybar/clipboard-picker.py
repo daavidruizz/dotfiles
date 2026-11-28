@@ -13,7 +13,7 @@ from gi.repository import Gtk, GdkPixbuf, GLib, Gdk, Pango, GtkLayerShell
 THUMB_SIZE = 80
 WINDOW_W   = 340
 WINDOW_H   = 480
-WAYBAR_H   = 46   # altura de la waybar en píxeles
+WAYBAR_H   = 46   # waybar height in px
 
 CSS = b"""
 window {
@@ -103,7 +103,7 @@ def do_copy(line: str, close_cb):
     proc.communicate(data)
     GLib.idle_add(close_cb)
 
-# ── ventanas ───────────────────────────────────────────────────────────────
+# ── windows ───────────────────────────────────────────────────────────────
 
 class Backdrop(Gtk.Window):
     """Capa transparente fullscreen: cierra el picker al hacer click fuera."""
@@ -132,14 +132,14 @@ class ClipPicker(Gtk.Window):
         self.set_default_size(WINDOW_W, WINDOW_H)
         self.set_resizable(False)
 
-        # layer shell: OVERLAY (encima del backdrop TOP)
+        # OVERLAY layer, above the TOP backdrop
         GtkLayerShell.init_for_window(self)
         GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
         GtkLayerShell.set_anchor(self, GtkLayerShell.Edge.TOP, True)
         GtkLayerShell.set_margin(self, GtkLayerShell.Edge.TOP, WAYBAR_H)
         GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.EXCLUSIVE)
 
-        # posición horizontal centrada en el cursor
+        # center on the cursor
         cx = get_cursor_x()
         mw = get_monitor_width()
         if cx is not None:
@@ -172,7 +172,7 @@ class ClipPicker(Gtk.Window):
 
         threading.Thread(target=self._load_entries, daemon=True).start()
 
-    # ── carga ──────────────────────────────────────────────────────────
+    # ── load ──────────────────────────────────────────────────────────
 
     def _load_entries(self):
         for line in clip_list():
@@ -227,7 +227,7 @@ class ClipPicker(Gtk.Window):
             GLib.idle_add(img_widget.set_from_icon_name, 'application-x-generic', Gtk.IconSize.DIALOG)
             GLib.idle_add(lbl_widget.set_text, 'datos binarios')
 
-    # ── eventos ────────────────────────────────────────────────────────
+    # ── events ────────────────────────────────────────────────────────
 
     def _activated(self, _lb, row):
         threading.Thread(target=do_copy, args=(row.line, self._close), daemon=True).start()

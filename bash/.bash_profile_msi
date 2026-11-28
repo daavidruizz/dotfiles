@@ -1,8 +1,6 @@
-#
-# ~/.bash_profile_msi — exports solo de archMSI (cargado desde ~/.bash_profile)
-#
+# msi exports
 
-# LM Studio CLI (lms)
+# LM Studio cli
 export PATH="$PATH:$HOME/.lmstudio/bin"
 
-# ROCm: /opt/rocm/bin ya lo añade el paquete en /etc/profile.d/rocm.sh
+# rocm path is already set in /etc/profile.d/rocm.sh

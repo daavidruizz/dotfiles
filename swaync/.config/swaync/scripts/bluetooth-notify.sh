@@ -1,23 +1,17 @@
 #!/bin/bash
 # bluetooth-notify.sh
-# Avisa (notificación + sonido vía swaync) al conectar/desconectar un dispositivo
-# Bluetooth. Escucha las señales de BlueZ por D-Bus: sin polling.
-#
-# Categorías que envía (swaync elige el sonido con ellas, ver "scripts" en config_*.json):
-#   device.added   → conectado
-#   device.removed → desconectado
-#
-# Se lanza desde hypr/conf/autostart.lua.
-# Test sin hardware: BT_NOTIFY_FIXTURE=<fichero con líneas de `gdbus monitor`>
+# notify on bluetooth connect/disconnect, listens to bluez over dbus
+# categories: device.added, device.removed
+# test: BT_NOTIFY_FIXTURE=<file with gdbus monitor output>
 set -u
 
-# Lee una propiedad de org.bluez.Device1 (sin las comillas de busctl)
-bt_prop() { # <ruta D-Bus> <propiedad>
+# read an org.bluez.Device1 property, without busctl's quotes
+bt_prop() { # <dbus path> <property>
 	busctl --system get-property org.bluez "$1" org.bluez.Device1 "$2" 2>/dev/null |
 		sed -E 's/^s "(.*)"$/\1/'
 }
 
-declare -A last # último estado por dispositivo, para no duplicar avisos
+declare -A last # last state per device, avoids duplicates
 
 handle() {
 	local line="$1" path state name icon
@@ -33,8 +27,7 @@ handle() {
 	name="${name:-Dispositivo Bluetooth}"
 	icon="$(bt_prop "$path" Icon)"
 
-	# El hint "synchronous" hace que conectado/desconectado del mismo dispositivo
-	# se reemplacen entre sí en vez de apilarse.
+	# synchronous hint so connect/disconnect replace each other
 	if [[ "$state" == true ]]; then
 		notify-send -a "Bluetooth" -c device.added -i "${icon:-bluetooth-active-symbolic}" \
 			-h "string:x-canonical-private-synchronous:bt-$path" \
@@ -53,7 +46,7 @@ main() {
 			return
 		fi
 		while IFS= read -r line; do handle "$line"; done < <(gdbus monitor --system --dest org.bluez 2>/dev/null)
-		sleep 5 # bluetooth.service parado o reiniciado: reintenta
+		sleep 5 # bluetooth.service restarted, retry
 	done
 }
 
