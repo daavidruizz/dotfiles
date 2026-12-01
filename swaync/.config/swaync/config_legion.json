@@ -46,7 +46,7 @@
     },
     "slider#brightness": {
       "label": "󰃟  Brillo",
-      "cmd_getter": "sh -c \"brightnessctl -c backlight -m | cut -d, -f4 | tr -d '%'\"",
+"cmd_getter": "sh -c 'echo $(( $(brightnessctl -c backlight g) * 100 / $(brightnessctl -c backlight m) ))'",
       "cmd_setter": "sh -c 'brightnessctl -c backlight set $value%'",
       "min": 1,
       "max": 100,

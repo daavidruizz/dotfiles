@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Re-pair the Logitech MX Master over Bluetooth.
+# When the mouse forgets this PC it generates new keys, but BlueZ keeps
+# the old bond and silently fails to reconnect. This drops the old bond
+# and does a clean pair + trust + connect.
+#
+# First put the mouse in pairing mode: hold the Easy-Switch button ~3s
+# until the LED blinks fast. Then run this.
+#
+# usage: mxpair [name]          (default: "MX Master")
+#        MXPAIR_TIMEOUT=60 mxpair
+
+set -euo pipefail
+
+name=${1:-MX Master}
+timeout=${MXPAIR_TIMEOUT:-30}
+
+find_mac() { bluetoothctl devices | grep -i -- "$name" | awk '{print $2}' | head -1 || true; }
+has() { bluetoothctl info "$1" 2>/dev/null | grep -q "$2: yes"; }
+
+bluetoothctl power on >/dev/null
+bluetoothctl pairable on >/dev/null
+
+# 1. drop the stale bond
+old=$(find_mac)
+if [[ -n $old ]]; then
+    echo "removing old pairing $old"
+    bluetoothctl remove "$old" >/dev/null || true
+fi
+
+# 2. scan until the mouse shows up
+echo "scanning for '$name' (${timeout}s)... make sure the LED is blinking fast"
+bluetoothctl --timeout "$timeout" scan on >/dev/null 2>&1 &
+scan_pid=$!
+mac=""
+for ((i = 0; i < timeout; i++)); do
+    mac=$(find_mac)
+    [[ -n $mac ]] && break
+    sleep 1
+done
+kill "$scan_pid" 2>/dev/null || true
+wait "$scan_pid" 2>/dev/null || true
+
+if [[ -z $mac ]]; then
+    echo "'$name' not found. Is the mouse in pairing mode?" >&2
+    exit 1
+fi
+echo "found $mac"
+
+# 3. pair. The mouse asks for passkey confirmation, which needs an agent
+# registered in the same bluetoothctl session (a one-shot `bluetoothctl pair`
+# has none and BlueZ rejects it). Keep the session open and answer "yes".
+pair_with_agent() {
+    {
+        echo "agent KeyboardDisplay"
+        echo "default-agent"
+        sleep 1
+        echo "pair $1"
+        for _ in $(seq 20); do
+            sleep 1
+            has "$1" Paired && break
+            echo "yes"
+        done
+        echo "quit"
+    } | bluetoothctl >/dev/null 2>&1 || true
+}
+
+# BLE pairing on this Realtek adapter sometimes needs a retry
+for attempt in 1 2 3; do
+    pair_with_agent "$mac"
+    has "$mac" Paired && break
+    echo "pair attempt $attempt failed, retrying..."
+    sleep 2
+done
+has "$mac" Paired || { echo "pairing failed" >&2; exit 1; }
+
+# 4. trust (needed to auto-reconnect after reboot/suspend) and connect
+bluetoothctl trust "$mac" >/dev/null
+bluetoothctl connect "$mac" >/dev/null 2>&1 || true
+
+if has "$mac" Connected; then
+    echo "connected: $(bluetoothctl info "$mac" | sed -n 's/^\s*Name: //p')"
+else
+    echo "paired and trusted, but not connected yet. Move the mouse or run: bluetoothctl connect $mac" >&2
+fi

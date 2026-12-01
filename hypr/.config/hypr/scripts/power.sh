@@ -49,27 +49,36 @@ fi
 power_countdown() {
 	local title="$1"
 	local cmd="$2"
-	local delay=5
-	local cancel_file="/tmp/.power_cancel"
-	rm -f "$cancel_file"
+	local delay=30
+	local out pid notif_id action="" i
+	out=$(mktemp)
 
-	local notif_id
-	notif_id=$(notify-send -p -u critical -t $((delay * 1000 + 1000)) \
-		"⏻  $title" "Executing in ${delay}s…  [Right click on the button to cancel]")
+	# A single notification that never changes: if it were updated every
+	# second swaync would redraw it and the buttons would reset each time.
+	# notify-send waits for a click and prints the id, then the action.
+	notify-send -p -u critical -t 0 -h boolean:suppress-sound:true \
+		-A cancel=Cancel -A now=Now \
+		"⏻  $title" "At $(date -d "+${delay} sec" +%H:%M:%S) (in ${delay}s)" >"$out" &
+	pid=$!
 
-	for i in $(seq $((delay - 1)) -1 1); do
-		sleep 1
-		if [[ -f "$cancel_file" ]]; then
-			rm -f "$cancel_file"
-			notify-send -r "$notif_id" -u low "Cancelled" "$title was cancelled"
-			exit 0
-		fi
-		notify-send -r "$notif_id" -u critical -t $((i * 1000 + 500)) \
-			"⏻  $title" "Executing in ${i}s…"
+	for ((i = 0; i < delay * 10; i++)); do
+		sleep 0.1
+		action=$(sed -n 2p "$out")
+		[[ -n "$action" ]] && break
 	done
 
-	sleep 1
-	notify-send -r "$notif_id" -u critical -t 2000 "⏻  $title" "Executing…"
+	notif_id=$(head -n1 "$out")
+	kill "$pid" 2>/dev/null
+	rm -f "$out"
+
+	if [[ "$action" == "cancel" ]]; then
+		notify-send -r "$notif_id" -u low -t 3000 -h boolean:suppress-sound:true \
+			"Cancelled" "$title was cancelled"
+		exit 0
+	fi
+
+	notify-send -r "$notif_id" -u normal -t 2000 -h boolean:suppress-sound:true \
+		"⏻  $title" "Executing…"
 	eval "$cmd"
 }
 

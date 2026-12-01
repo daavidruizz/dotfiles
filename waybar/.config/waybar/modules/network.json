@@ -1,7 +1,8 @@
 {
   "network": {
     "format": "{ifname}",
-    "format-wifi": "󰤨  {signalStrength}%",
+    "format-wifi": "{icon}",
+    "format-icons": ["󰤟", "󰤢", "󰤥", "󰤨"],
     "format-ethernet": "󰈀",
     "format-disconnected": "󰤭",
     "tooltip-format": "{ifname} via {gwaddri}",

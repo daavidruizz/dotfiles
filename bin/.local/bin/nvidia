@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Toggle the NVIDIA dGPU with envycontrol (Legion Y530).
+# The HDMI and mini-DP ports are wired to the dGPU, so external
+# monitors only work in hybrid mode.
+#
+# usage: nvidia [on|off|status]
+
+set -euo pipefail
+
+command -v envycontrol >/dev/null || { echo "envycontrol not found" >&2; exit 1; }
+
+current=$(envycontrol -q)
+
+case "${1:-status}" in
+    on)  target=hybrid ;;
+    off) target=integrated ;;
+    status)
+        if lspci | grep -qi nvidia; then gpu=on; else gpu=off; fi
+        echo "mode: $current"
+        echo "dGPU: $gpu"
+        exit 0 ;;
+    *) echo "usage: nvidia [on|off|status]" >&2; exit 1 ;;
+esac
+
+if [[ $current == "$target" ]]; then
+    echo "already in $target mode"
+    exit 0
+fi
+
+sudo envycontrol -s "$target"
+
+read -rp "Reboot required. Reboot now? [y/N] " ans
+if [[ ${ans,,} == y* ]]; then
+    systemctl reboot
+else
+    echo "changes will apply after reboot"
+fi

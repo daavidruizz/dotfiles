@@ -55,6 +55,12 @@
   border: 1px solid rgba(243, 139, 168, 0.8);
 }
 
+/* critical popups almost opaque, the 0.6 of the rest was too see-through */
+.floating-notifications .notification-row .notification-background .notification.critical,
+.floating-notifications .notification-row .notification-background .notification.critical .notification-alt-actions {
+  background: rgba(0, 0, 0, 0.92);
+}
+
 .notification-row .notification-background .notification.critical .summary {
   color: #f38ba8;
 }

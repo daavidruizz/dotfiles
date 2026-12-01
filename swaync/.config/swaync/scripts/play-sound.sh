@@ -15,6 +15,9 @@ name="${1:-}"
 	exit 1
 }
 
+# notifications sent with the standard hint suppress-sound=true stay silent
+[[ "${SWAYNC_HINT_SUPPRESS_SOUND:-}" == "true" ]] && exit 0
+
 file=""
 for f in "$HOME/.local/share/sounds/$name".{oga,ogg,wav} "/usr/share/sounds/freedesktop/stereo/$name.oga"; do
 	[[ -r "$f" ]] && {

@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Envoltorio: wlogout siempre con los 5 botones en una fila.
+exec /usr/bin/wlogout -b 5 "$@"

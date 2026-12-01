@@ -33,7 +33,7 @@ elseif MACHINE == LEGION then
 	dofile(D .. "monitors_legion.lua")
 	dofile(D .. "workspaces_legion.lua")
 else
-	dofile(D .. "monitors_msi.lua") --TODO DEFAULTS
+	dofile(D .. "monitors_default.lua")
 	dofile(D .. "workspaces_msi.lua")
 end
 --------------------------

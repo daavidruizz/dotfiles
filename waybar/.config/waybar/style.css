@@ -16,7 +16,7 @@
 }
 
 #custom-archicon,
-#custom-mail,
+/*#custom-mail,*/
 #workspaces,
 #window,
 #custom-updates,
@@ -36,7 +36,6 @@
 #custom-power-suspend,
 #custom-power-reboot,
 #custom-power-shutdown,
-#battery,
 #group-power,
 #bluetooth,
 #custom-clipboard,
@@ -53,6 +52,10 @@
     font-size: 16px;
     transition: all 0.3s ease;
 }
+
+/* Battery states */
+#battery.warning { color: #f9e2af; }
+#battery.critical:not(.charhing) { color: #f38ba8; }
 
 #custom-vpn {
   background: rgba(0, 0, 0, 0.6);

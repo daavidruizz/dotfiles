@@ -1,6 +1,7 @@
 {
   "layer": "top",
   "position": "top",
+  "height": 49,
   "autohide": true,
   "autohide-blocked": false,
   "exclusive": true,
@@ -11,7 +12,7 @@
   // Para Legion: usar workspaces_legion.json
   "include": [
     "~/.config/waybar/modules/workspaces.json",
-    "~/.config/waybar/modules/mail.json",
+//    "~/.config/waybar/modules/mail.json",
     "~/.config/waybar/modules/updates.json",
     "~/.config/waybar/modules/system.json",
     "~/.config/waybar/modules/network.json",
@@ -30,7 +31,7 @@
   "modules-left": [
     "custom/archicon",
     "hyprland/workspaces",
-    "custom/mail",
+ //   "custom/mail",
     "tray",
     "custom/clipboard"
   ],
