@@ -8,3 +8,4 @@ gtk/.config/gtk-3.0/bookmarks
 yazi/.local/*
 # private config
 *_local
+nvim/.config/nvim/lazy-lock.json
