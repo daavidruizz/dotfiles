@@ -344,6 +344,27 @@ stow_module() {
       local rel_subdir="${pkg_subdir#"$stow_dir/"}"
       rel_subdir="${rel_subdir%/}"
       local target_dir="$HOME/$rel_subdir"
+      # applications/ is shared with every program that installs a launcher:
+      # keep it a real dir so stow links only our .desktop files into it
+      # (folded, the other launchers would end up inside the repo)
+      if [ "$rel_subdir" = ".local/share/applications" ]; then
+        if [ -L "$target_dir" ]; then
+          log "  [UNFOLD] $target_dir (enlace de carpeta → carpeta real)"
+          if ! $DRY_RUN; then
+            rm "$target_dir"
+            mkdir -p "$target_dir"
+            local f
+            for f in "$pkg_subdir"*; do
+              [ -e "$f" ] || continue
+              git -C "$DOTFILES" ls-files --error-unmatch "$f" &>/dev/null ||
+                mv "$f" "$target_dir/"
+            done
+          fi
+        else
+          $DRY_RUN || mkdir -p "$target_dir"
+        fi
+        continue
+      fi
       if [ -L "$target_dir" ] && [ ! -e "$target_dir" ]; then
         log "  [RM-BROKEN] $target_dir (symlink roto)"
         $DRY_RUN || rm "$target_dir"
