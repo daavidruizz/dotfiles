@@ -132,7 +132,7 @@ hyprpm enable hyprglass      # pide sudo
 
 ### gtk
 **Paquetes de tema requeridos:**
-- `adw-gtk3` (AUR) → tema GTK `adw-gtk3-dark`
+- `adw-gtk-theme` (extra) → tema GTK `adw-gtk3-dark` (colores en `gtk-3.0/colors.css`)
 - `whitesur-icon-theme` (AUR) → iconos `WhiteSur-dark`
 - `whitesur-cursor-theme` (AUR) → cursor `WhiteSur-cursors`
 - `noto-fonts` → fuente GTK sistema
@@ -144,14 +144,15 @@ hyprpm enable hyprglass      # pide sudo
 **Paquetes de tema requeridos:**
 - `qt5ct` → configurador de tema para apps QT5
 - `qt6ct` → configurador de tema para apps QT6
-- `kvantum` → motor de temas QT (incluye KvGnomeDark)
+- `kvantum` → motor de temas Qt6 (incluye KvGnomeDark)
+- `kvantum-qt5` → motor Kvantum para apps Qt5
 
 **Variables de entorno (hyprland.conf):**
 - `QT_QPA_PLATFORM=wayland` → apps QT nativas en Wayland
 - `QT_QPA_PLATFORMTHEME=qt5ct` → aplica config de qt5ct a apps QT5
 - `QT6_QPA_PLATFORMTHEME=qt6ct` → aplica config de qt6ct a apps QT6
 
-**Tema configurado:** KvGnomeDark (kvantum) + iconos WhiteSur-dark + fuente Noto Sans
+**Tema configurado:** KvSoda (Kvantum, basado en KvGnomeDark con la paleta Monokai Soda de kitty) + iconos Adwaita + fuente SF Pro Display (monoespaciada: JetBrains Mono)
 
 ### thunderbird
 ### papers
@@ -179,7 +180,7 @@ sudo pacman -S --needed \
   lm_sensors \
   jq curl libnotify \
   pacman-contrib \
-  qt5ct qt6ct kvantum \
+  qt5ct qt6ct kvantum kvantum-qt5 adw-gtk-theme \
   stow shellcheck \
   thunderbird \
   papers \
@@ -193,7 +194,6 @@ sudo pacman -S --needed \
 yay -S --needed \
   grimblast-git \
   mpvpaper \
-  adw-gtk3 \
   whitesur-icon-theme \
   bibata-cursor-theme \
   bluetuith

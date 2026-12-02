@@ -19,7 +19,8 @@ hl.config({
 	decoration = {
 		rounding = 15,
 		active_opacity = 1.0,
-		inactive_opacity = 0.9,
+		-- LEGION has no blur: keep inactive windows opaque so they don't look washed out
+		inactive_opacity = (MACHINE == MSI) and 0.9 or 1.0,
 		fullscreen_opacity = 1.0,
 
 		blur = {

@@ -1,11 +1,11 @@
 /* swaync, same look as waybar/rofi. the blur comes from hyprland's layer_rule */
 
 :root {
-  /* backgrounds, same as the waybar pills */
-  --cc-bg: rgba(0, 0, 0, 0.6);
+  /* backgrounds: more opaque than the waybar pills (0.6), readable without blur */
+  --cc-bg: rgba(0, 0, 0, 0.85);
   --noti-bg: 0, 0, 0;
-  --noti-bg-alpha: 0.6;
-  --noti-bg-darker: rgba(0, 0, 0, 0.5);
+  --noti-bg-alpha: 0.85;
+  --noti-bg-darker: rgba(0, 0, 0, 0.8);
   --noti-bg-hover: rgba(255, 255, 255, 0.1);
   --noti-bg-focus: rgba(255, 255, 255, 0.08);
   --noti-close-bg: rgba(255, 255, 255, 0.1);

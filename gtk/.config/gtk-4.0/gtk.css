@@ -1,1 +1,2 @@
-/home/rzzz/.local/share/themes/adw-gtk3/gtk-4.0/gtk.css
+/* Overrides de usuario para libadwaita / GTK4: misma paleta que GTK3 */
+@import '../gtk-3.0/colors.css';

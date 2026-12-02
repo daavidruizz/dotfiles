@@ -32,7 +32,15 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("wl-paste --watch cliphist store")
 
 	-- Cursor
-	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 23")
+	hl.exec_cmd("hyprctl setcursor Bibata-Modern-Ice 24")
+
+	-- GTK theme via gsettings (libadwaita + xdg portal read these, not settings.ini)
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3-dark'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme 'Adwaita'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface font-name 'SF Pro Display 11'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-theme 'Bibata-Modern-Ice'")
+	hl.exec_cmd("gsettings set org.gnome.desktop.interface cursor-size 24")
 
 	-- Bitwarden
 	hl.exec_cmd("bitwarden-desktop")

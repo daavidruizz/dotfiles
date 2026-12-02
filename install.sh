@@ -164,7 +164,7 @@ if ! $STOW_ONLY; then
     swayosd
     sound-theme-freedesktop
     stow
-    qt5ct qt6ct kvantum
+    qt5ct qt6ct kvantum kvantum-qt5 adw-gtk-theme
     hyprpicker
   )
 
@@ -206,9 +206,6 @@ if ! $STOW_ONLY; then
   declare -a AUR_PKGS=(
     grimblast-git
     google-chrome
-    adw-gtk3
-    adwaita-qt5
-    adwaita-qt6
     bibata-cursor-theme
     bluetuith
     mpvpaper
