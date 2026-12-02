@@ -102,6 +102,9 @@ hl.window_rule({ match = { class = "imv" }, float = true, center = true, size = 
 -- Calculator
 hl.window_rule({ match = { class = "qalculate-gtk" }, float = true, center = true, size = { 400, 500 } })
 
+-- Screenshot editor
+hl.window_rule({ match = { class = "^(com.gabm.satty)$" }, float = true, center = true, size = { 1200, 800 } })
+
 --- SIDEPAD
 -- Bitwarden
 hl.window_rule({

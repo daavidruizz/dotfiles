@@ -18,6 +18,9 @@ timeout=${MXPAIR_TIMEOUT:-30}
 find_mac() { bluetoothctl devices | grep -i -- "$name" | awk '{print $2}' | head -1 || true; }
 has() { bluetoothctl info "$1" 2>/dev/null | grep -q "$2: yes"; }
 
+# bluetooth is switched off with rfkill (remembered across reboots), lift it first
+rfkill unblock bluetooth
+sleep 1
 bluetoothctl power on >/dev/null
 bluetoothctl pairable on >/dev/null
 
@@ -72,7 +75,10 @@ for attempt in 1 2 3; do
     echo "pair attempt $attempt failed, retrying..."
     sleep 2
 done
-has "$mac" Paired || { echo "pairing failed" >&2; exit 1; }
+has "$mac" Paired || {
+    echo "pairing failed" >&2
+    exit 1
+}
 
 # 4. trust (needed to auto-reconnect after reboot/suspend) and connect
 bluetoothctl trust "$mac" >/dev/null

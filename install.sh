@@ -151,7 +151,7 @@ if ! $STOW_ONLY; then
     bluez bluez-utils
     wl-clipboard cliphist
     polkit-gnome
-    grim slurp
+    grim slurp satty zenity
     firefox qalculate-gtk
     nwg-look nwg-dock-hyprland papirus-icon-theme adwaita-icon-theme
     noto-fonts noto-fonts-emoji
@@ -159,7 +159,8 @@ if ! $STOW_ONLY; then
     lm_sensors
     jq curl libnotify
     pacman-contrib
-    vim neovim
+    vim neovim shellcheck
+    yazi
     swayosd
     sound-theme-freedesktop
     stow
@@ -541,5 +542,6 @@ log "   2. Hacer lo mismo en ~/.config/waybar/config"
 log "      → cambiar modules/workspaces_msi.json ↔ workspaces_legion.json en el include"
 log "   3. sudo sensors-detect           (temperaturas CPU en waybar)"
 log "   4. sudo systemctl enable --now NetworkManager"
-log "   5. Reiniciar sesión o ejecutar: Hyprland"
+log "   5. Bluetooth: AutoEnable=true en /etc/bluetooth/main.conf (ver PACKAGES.md)"
+log "   6. Reiniciar sesión o ejecutar: Hyprland"
 log ""

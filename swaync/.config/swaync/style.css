@@ -95,6 +95,12 @@
   background: transparent;
 }
 
+/* notification action buttons: at least half the width -> 2 per row
+   (4 buttons become a 2x2 grid) */
+.notification-row .notification-background .notification .notification-action {
+  min-width: 190px;
+}
+
 /* buttons, like the waybar workspaces */
 .widget-title > button,
 .notification-action > button,

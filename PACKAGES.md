@@ -18,13 +18,16 @@
 | `playerctl` | songdetail.sh, songcover.sh | `playerctl` |
 | `curl` | songcover.sh (descarga carátula) | `curl` |
 | `jq` | power.sh (lista clientes hyprland) | `jq` |
-| `grimblast` | screenshots | `grimblast-git` (AUR) |
+| `grimblast` | screenshot.sh (captura + guarda + copia) | `grimblast-git` (AUR) |
+| `satty` | screenshot.sh, botón "Editar" (flotante por regla en `rules.lua`) | `satty` |
+| `zenity` | screenshot.sh, botón "Save as" (diálogo de guardar) | `zenity` |
+| `yazi` | screenshot.sh, botón "Open dir" (en `kitty -e yazi`) | `yazi` |
 | `rofi` | launcher (SUPER+SPACE) | `rofi` |
 | `google-chrome` | keybind SUPER+B, SUPER+W | `google-chrome` (AUR) |
 | `firefox` | sidepad | `firefox` |
 | `qalculate-gtk` | keybind XF86Calculator | `qalculate-gtk` |
 | `hyprctl setcursor` | cursor Bibata-Modern-Ice | `bibata-cursor-theme` (AUR) |
-| `notify-send` | toggle_tv.sh | `libnotify` |
+| `notify-send` | toggle_tv.sh, power.sh (cuenta atrás con botones), screenshot.sh (botones) | `libnotify` |
 | `dbus-update-activation-environment` | autostart | `dbus` (ya presente) |
 | `easyeffects` | autostart | `easyeffects` |
 | `nwg-dock-hyprland` | dock autostart | `nwg-dock-hyprland` (AUR) |
@@ -57,6 +60,7 @@
 | `nm-applet` | nm-applet.sh | `network-manager-applet` |
 | `pavucontrol` | click en módulo pulseaudio | `pavucontrol` |
 | `bluetuith` | click en módulo bluetooth | `bluetuith` (AUR) |
+| `rfkill` | click derecho en módulo bluetooth (apagar/encender, se recuerda entre reinicios) | `util-linux` (ya presente) |
 | `google-chrome` | custom/mail, clock (calendar) | `google-chrome` (AUR) |
 | `checkupdates` | updates.sh | `pacman-contrib` |
 | `yay` | updates.sh (AUR updates) | `yay` (AUR) |
@@ -95,6 +99,7 @@
 - `bluez` → avisos de Bluetooth (`gdbus monitor` de `glib2` + `busctl` de `systemd`)
 - `brightnessctl` → barra de brillo (solo `config_legion.json`; usa `-c backlight`)
 - `util-linux` → `flock` (evita apilar sonidos con teclas en repetición)
+- `play-sound.sh` respeta la pista estándar `suppress-sound`: `notify-send -h boolean:suppress-sound:true …` no suena (lo usa la cuenta atrás de `power.sh`)
 
 **Config por máquina:** `config_msi.json` / `config_legion.json`; `install.sh` enlaza `config.json` a la de la máquina (no versionado).
 
@@ -165,7 +170,7 @@ sudo pacman -S --needed \
   kitty thunar \
   easyeffects wireplumber pipewire pipewire-pulse pavucontrol playerctl \
   fastfetch btop brightnessctl networkmanager network-manager-applet \
-  grim slurp \
+  grim slurp satty zenity \
   firefox qalculate-gtk \
   chromium \
   nwg-look papirus-icon-theme adwaita-icon-theme \
@@ -175,7 +180,7 @@ sudo pacman -S --needed \
   jq curl libnotify \
   pacman-contrib \
   qt5ct qt6ct kvantum \
-  stow \
+  stow shellcheck \
   thunderbird \
   papers \
   okular \
@@ -202,6 +207,11 @@ sudo sensors-detect
 
 # Activar servicios de red
 sudo systemctl enable --now NetworkManager
+
+# Bluetooth: que bluez lo encienda solo si no está bloqueado con rfkill
+# (el estado on/off se guarda con rfkill y systemd-rfkill lo restaura)
+sudo sed -i 's/^#\?AutoEnable=.*/AutoEnable=true/' /etc/bluetooth/main.conf
+sudo systemctl restart bluetooth
 ```
 
 ## Fuentes bundled en dotfiles

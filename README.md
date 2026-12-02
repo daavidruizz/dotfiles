@@ -33,6 +33,7 @@ Soporta dos máquinas desde el mismo repo con detección automática por hostnam
 | Audio | PipeWire + [EasyEffects](https://github.com/wwmm/easyeffects) |
 | OSD volumen/brillo | [SwayOSD](https://github.com/ErikReider/SwayOSD) |
 | Clipboard | [cliphist](https://github.com/sentriz/cliphist) + wl-paste |
+| Capturas | [grimblast](https://github.com/hyprwm/contrib) + [satty](https://github.com/gabm/Satty) (editor) |
 | Menú apagado | [wlogout](https://github.com/ArtsyMacaw/wlogout) |
 | File manager | Thunar |
 | Editor | Neovim (LazyVim) |
@@ -68,6 +69,7 @@ cat install.log                      # ver el log completo
 ```bash
 sudo sensors-detect                         # temperaturas en waybar
 sudo systemctl enable --now NetworkManager
+sudo sed -i 's/^#\?AutoEnable=.*/AutoEnable=true/' /etc/bluetooth/main.conf  # ver Bluetooth
 ```
 
 ---
@@ -140,6 +142,43 @@ Sistema de notificaciones con sonido, todo en el módulo `swaync/`:
 
 ---
 
+### Capturas de pantalla
+
+`hypr/.config/hypr/scripts/screenshot.sh <screen|output|active|area>`: captura con grimblast, la guarda en `~/Pictures/Screenshots/` y la copia al portapapeles. Después muestra una notificación con la miniatura y botones (2×2):
+
+| Botón | Qué hace |
+|---|---|
+| Editar | abre la captura en **satty** (flotante) y guarda encima de la misma |
+| Save as | diálogo de zenity para moverla a otra ruta |
+| Open dir | abre la carpeta en yazi (kitty) |
+| Delete | borra la captura |
+
+Si no se pulsa nada, la notificación se cierra a los 10 s y la captura se queda guardada.
+
+| Atajo | Modo |
+|---|---|
+| `SUPER+Print` | pantalla completa (`screen`) |
+| `SUPER+SHIFT+S` | zona o ventana con un clic (`area`) |
+
+---
+
+### Apagado y reinicio
+
+wlogout (5 botones en una fila; `bin/.local/bin/wlogout` lo lanza siempre con `-b 5`) → `power.sh`. Reiniciar y apagar muestran una notificación crítica, sin sonido, con la hora a la que se ejecutará (30 s) y los botones **Cancel** / **Now**.
+
+---
+
+### Bluetooth
+
+El on/off se hace con **rfkill**, no con el "Powered" de bluez, porque rfkill se recuerda: `systemd-rfkill` guarda el estado al apagar y lo restaura al arrancar, y se mantiene al suspender/hibernar.
+
+- Clic derecho en el módulo de waybar → `rfkill toggle bluetooth`. Clic izquierdo → bluetuith.
+- Requiere `AutoEnable=true` en `/etc/bluetooth/main.conf` (post-instalación): bluez enciende el adaptador solo si no está bloqueado.
+- Apagarlo desde bluetuith usa el interruptor de bluez y **no** se recuerda.
+- `mxpair` desbloquea rfkill antes de emparejar.
+
+---
+
 ## Multi-máquina (archMSI ↔ archLEGION)
 
 La detección es automática: `hyprland.lua` lee `/proc/sys/kernel/hostname` y carga la config correspondiente sin intervención manual.
@@ -188,6 +227,10 @@ git add -A && git commit -m "descripción" && git push
 # en la otra
 git pull && bash install.sh --stow-only
 ```
+
+**No versionado (`.gitignore`), propio de cada máquina:** `lazy-lock.json` de Neovim, `easyeffectsrc`, los marcadores de GTK, los atajos de Thunar y `swaync/config.json`. Si se actualizan plugins de Neovim en una máquina, la otra va por su cuenta.
+
+**`~/.local/share/applications`** es una carpeta real, no un enlace: ahí escriben sus lanzadores los programas (Chrome, Thunderbird…), y si stow la enlazara entera acabarían dentro del repo. `install.sh` la mantiene así y stow solo enlaza dentro los `.desktop` del repo (`yazi.desktop`).
 
 ---
 

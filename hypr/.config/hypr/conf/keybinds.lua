@@ -79,14 +79,8 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 
 -- Screenshots
-hl.bind(
-	"SUPER + Print",
-	hl.dsp.exec_cmd("grimblast copysave screen ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png")
-)
-hl.bind(
-	"SUPER + SHIFT + S",
-	hl.dsp.exec_cmd("grimblast copysave area ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png")
-)
+hl.bind("SUPER + Print", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh screen"))
+hl.bind("SUPER + SHIFT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/screenshot.sh area"))
 
 -- Misc
 hl.bind("SUPER + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/toggle_tv.sh"))
