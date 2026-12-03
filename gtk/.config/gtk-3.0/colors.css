@@ -1,64 +1,59 @@
 /* ─────────────────────────────────────────────────────────────
- * Paleta común GTK3 / GTK4 (libadwaita) / SWT (Eclipse)
- * Base: tema activo de kitty → Monokai Soda
- * Sobrescribe los colores con nombre de adw-gtk3-dark y libadwaita.
- * Cambiar aquí = cambia Thunar, diálogos, Espressif, CCS, apps GTK4.
+ * Map: theme colors (t_*) -> adw-gtk3 / libadwaita named colors.
+ * Values come from ~/.config/theme/current/colors.css (generated).
+ * This file does NOT change with the theme: it only says which color goes where.
+ * Used by GTK3, GTK4 (gtk-4.0/gtk.css imports it) and Eclipse/SWT.
  * ───────────────────────────────────────────────────────────── */
+@import url("../theme/current/colors.css");
 
-/* Paleta base (kitty) */
-@define-color soda_bg      #191919;
-@define-color soda_bg1     #1f1f1f;
-@define-color soda_bg2     #242424;
-@define-color soda_bg3     #2a2a2a;
-@define-color soda_sel     #404040;
-@define-color soda_fg      #f6f6ee;
-@define-color soda_fg_dim  #c4c4b5;
-@define-color soda_red     #f3005f;
-@define-color soda_green   #97e023;
-@define-color soda_orange  #fa8419;
-@define-color soda_yellow  #dfd561;
-@define-color soda_purple  #9c64fe;
-@define-color soda_cyan    #57d1ea;
+/* Accent */
+@define-color accent_color     @t_accent;
+@define-color accent_bg_color  @t_accent;
+@define-color accent_fg_color  @t_accent_fg;
 
-/* Acento (cambiar solo esta línea para probar otro: soda_cyan, soda_green...) */
-@define-color accent_color     @soda_purple;
-@define-color accent_bg_color  @soda_purple;
-@define-color accent_fg_color  #ffffff;
+/* Selection in lists and icon views (Thunar...). Old GTK3 code paths paint the
+   text with theme_selected_fg_color, which adw-gtk3 sets to accent_fg: dark on
+   pastel themes, so dark text on a dark row. Use a solid, darkened accent with
+   the normal text color instead, readable whatever the accent is. */
+@define-color theme_selected_bg_color              mix(@t_bg, @t_accent, 0.35);
+@define-color theme_selected_fg_color              @t_fg;
+@define-color theme_unfocused_selected_bg_color    mix(@t_bg, @t_accent, 0.25);
+@define-color theme_unfocused_selected_fg_color    @t_fg;
 
-/* Superficies */
-@define-color window_bg_color   @soda_bg1;
-@define-color window_fg_color   @soda_fg;
-@define-color view_bg_color     @soda_bg;
-@define-color view_fg_color     @soda_fg;
+/* Surfaces */
+@define-color window_bg_color   @t_bg1;
+@define-color window_fg_color   @t_fg;
+@define-color view_bg_color     @t_bg;
+@define-color view_fg_color     @t_fg;
 
-@define-color headerbar_bg_color        @soda_bg2;
-@define-color headerbar_fg_color        @soda_fg;
-@define-color headerbar_backdrop_color  @soda_bg1;
-@define-color headerbar_border_color    @soda_fg;
+@define-color headerbar_bg_color        @t_bg2;
+@define-color headerbar_fg_color        @t_fg;
+@define-color headerbar_backdrop_color  @t_bg1;
+@define-color headerbar_border_color    @t_fg;
 @define-color headerbar_shade_color     rgba(0, 0, 0, 0.36);
 
-@define-color sidebar_bg_color        @soda_bg2;
-@define-color sidebar_fg_color        @soda_fg;
-@define-color sidebar_backdrop_color  @soda_bg1;
+@define-color sidebar_bg_color        @t_bg2;
+@define-color sidebar_fg_color        @t_fg;
+@define-color sidebar_backdrop_color  @t_bg1;
 @define-color sidebar_shade_color     rgba(0, 0, 0, 0.36);
 
 @define-color card_bg_color     rgba(255, 255, 255, 0.05);
-@define-color card_fg_color     @soda_fg;
-@define-color dialog_bg_color   @soda_bg3;
-@define-color dialog_fg_color   @soda_fg;
-@define-color popover_bg_color  @soda_bg3;
-@define-color popover_fg_color  @soda_fg;
+@define-color card_fg_color     @t_fg;
+@define-color dialog_bg_color   @t_bg3;
+@define-color dialog_fg_color   @t_fg;
+@define-color popover_bg_color  @t_bg3;
+@define-color popover_fg_color  @t_fg;
 
-/* Estados */
-@define-color destructive_color     @soda_red;
-@define-color destructive_bg_color  @soda_red;
-@define-color destructive_fg_color  #ffffff;
-@define-color success_color         @soda_green;
-@define-color success_bg_color      #5f8f16;
-@define-color success_fg_color      #ffffff;
-@define-color warning_color         @soda_orange;
-@define-color warning_bg_color      #c2650f;
-@define-color warning_fg_color      #ffffff;
-@define-color error_color           @soda_red;
-@define-color error_bg_color        @soda_red;
-@define-color error_fg_color        #ffffff;
+/* States */
+@define-color destructive_color     @t_error;
+@define-color destructive_bg_color  @t_error;
+@define-color destructive_fg_color  @t_state_fg;
+@define-color success_color         @t_success;
+@define-color success_bg_color      shade(@t_success, 0.65);
+@define-color success_fg_color      @t_state_fg;
+@define-color warning_color         @t_warning;
+@define-color warning_bg_color      shade(@t_warning, 0.65);
+@define-color warning_fg_color      @t_state_fg;
+@define-color error_color           @t_error;
+@define-color error_bg_color        @t_error;
+@define-color error_fg_color        @t_state_fg;

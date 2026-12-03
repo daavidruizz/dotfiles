@@ -1,9 +1,13 @@
+/* theme colors (t_*): generated in ~/.config/theme/current/colors.css */
+@import url("../theme/current/colors.css");
+
+/* same glass as the waybar pills; blur comes from hyprland's layer_rule */
 window {
-  background: #36364f;
+	background: alpha(@t_glass_bg, 0.6);
 	border-radius: 10px;
 	border-style: none;
 	border-width: 1px;
-	border-color: rgba(156, 142, 122, 0.7)
+	border-color: rgba(255, 255, 255, 0.15)
 }
 
 #box {
@@ -21,14 +25,14 @@ button, image {
 	background: none;
 	border-style: none;
 	box-shadow: none;
-	color: #999
+	color: @t_fg_dim
 }
 
 button {
 	padding: 4px;
 	margin-left: 4px;
 	margin-right: 4px;
-	color: #eee;
+	color: @t_glass_fg;
   font-size: 12px
 }
 

@@ -11,7 +11,7 @@ by Stephan Raabe (2023)
 */
 
 /* -----------------------------------------------------
- * Import Pywal colors
+ * Theme colors (colors.css maps them from ~/.config/theme)
  * ----------------------------------------------------- */
 @import 'colors.css';
 
@@ -27,7 +27,7 @@ by Stephan Raabe (2023)
 }
 
 window {
-    background-color: rgba(26, 17, 15, 0.8);
+    background-color: alpha(@background, 0.8);
 }
 
 button {

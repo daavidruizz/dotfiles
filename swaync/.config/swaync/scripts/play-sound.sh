@@ -11,7 +11,7 @@ force=false
 }
 name="${1:-}"
 [[ -n "$name" ]] || {
-	echo "uso: play-sound.sh [-f] <nombre>" >&2
+	echo "usage: play-sound.sh [-f] <name>" >&2
 	exit 1
 }
 
@@ -29,7 +29,7 @@ done
 dnd="$(swaync-client -D 2>/dev/null)"
 
 if [[ -f "$HOME/.cache/play-sound.debug" ]]; then
-	echo "$(date +%T) $name force=$force dnd=${dnd:-?} file=${file:-NINGUNO}" >>"$HOME/.cache/play-sound.log"
+	echo "$(date +%T) $name force=$force dnd=${dnd:-?} file=${file:-NONE}" >>"$HOME/.cache/play-sound.log"
 fi
 
 [[ -n "$file" ]] || exit 0

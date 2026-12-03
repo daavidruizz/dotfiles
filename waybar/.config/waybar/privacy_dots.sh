@@ -141,10 +141,16 @@ if [[ "$scr" -eq 1 ]]; then
 fi
 
 # output
-green="#30D158"
-orange="#FF9F0A"
-blue="#0A84FF"
-purple="#9B32FA"
+# Modified from upstream: the dots take their colors from the active color
+# theme (~/.config/theme); upstream's colors are the fallback if it's missing.
+T_GREEN="#30D158" T_ORANGE="#FF9F0A" T_CYAN="#0A84FF" T_PURPLE="#9B32FA"
+THEME_COLORS="$HOME/.config/theme/current/colors.sh"
+# shellcheck source=/dev/null
+[[ -r "$THEME_COLORS" ]] && source "$THEME_COLORS"
+green="$T_GREEN"
+orange="$T_ORANGE"
+blue="$T_CYAN" # palettes have no blue
+purple="$T_PURPLE"
 
 dot() {
   local on="$1" color="$2"

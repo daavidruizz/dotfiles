@@ -23,7 +23,7 @@ name="$(basename "$file")"
 action=$(notify-send \
     -i "$file" \
     -t 10000 \
-    -A edit=Editar \
+    -A edit=Edit \
     -A saveas="Save as" \
     -A folder="Open dir" \
     -A delete=Delete \

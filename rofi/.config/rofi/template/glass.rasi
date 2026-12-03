@@ -1,19 +1,22 @@
 /* rofi glass theme, same look as waybar/swaync. blur comes from hyprland's layer_rule */
 
+/* theme colors (t-*): generated in ~/.config/theme/current/rofi.rasi */
+@import "~/.config/theme/current/rofi.rasi"
+
 * {
     font:   "JetBrainsMono Nerd Font Mono 12";
 
-    bg0:    #00000099;   /* waybar pill bg */
+    bg0:    @t-glass-bg; /* waybar pill bg (theme tint, 60%) */
     bg1:    #ffffff1a;   /* entry / hover */
     bg2:    #ffffff26;   /* selected */
     bd0:    #ffffff26;   /* border, same as swaync */
 
-    fg0:    #ffffff;
-    fg1:    #d8dee9;     /* secondary (nord) */
-    fg2:    #6c7086;     /* placeholder / disabled */
+    fg0:    @t-glass-fg;
+    fg1:    @t-fg-dim;   /* secondary */
+    fg2:    @t-glass-fg-dim; /* placeholder / disabled */
 
-    accent: #88c0d0;     /* active (nord) */
-    urgent: #f38ba8;     /* urgent */
+    accent: @t-accent;   /* active */
+    urgent: @t-red;      /* urgent */
 
     background-color:   transparent;
     text-color:         @fg0;

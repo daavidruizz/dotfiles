@@ -24,6 +24,7 @@ hl.bind(
 )
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("qalculate-gtk"))
 hl.bind(MAIN_MOD .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/wallpaper.sh"))
+hl.bind(MAIN_MOD .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/hypr/scripts/set_theme.sh"))
 
 -- Focus
 hl.bind(MAIN_MOD .. " + left", hl.dsp.focus({ direction = "l" }))

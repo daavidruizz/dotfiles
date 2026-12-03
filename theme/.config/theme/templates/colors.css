@@ -1,0 +1,42 @@
+/* ─────────────────────────────────────────────────────────────
+ * GENERATED from themes/<theme>.conf + templates/colors.css
+ * Do not edit ~/.config/theme/current/colors.css by hand.
+ *
+ * Theme colors as GTK CSS (@define-color). Imported by:
+ *   gtk-3.0/colors.css (-> GTK3, GTK4/libadwaita, Eclipse/SWT)
+ *   waybar/style.css, swaync/style.css
+ * ───────────────────────────────────────────────────────────── */
+
+/* Surfaces */
+@define-color t_bg      {{BG}};
+@define-color t_bg1     {{BG1}};
+@define-color t_bg2     {{BG2}};
+@define-color t_bg3     {{BG3}};
+@define-color t_sel     {{SEL}};
+
+/* Text */
+@define-color t_fg      {{FG}};
+@define-color t_fg_dim  {{FG_DIM}};
+@define-color t_muted   {{MUTED}};
+
+/* Accent */
+@define-color t_accent     {{ACCENT}};
+@define-color t_accent_fg  {{ACCENT_FG}};
+@define-color t_state_fg   {{STATE_FG}};
+
+/* Named colors */
+@define-color t_red     {{RED}};
+@define-color t_green   {{GREEN}};
+@define-color t_yellow  {{YELLOW}};
+@define-color t_orange  {{ORANGE}};
+@define-color t_purple  {{PURPLE}};
+@define-color t_cyan    {{CYAN}};
+
+/* Semantic */
+@define-color t_success {{SUCCESS}};
+@define-color t_warning {{WARNING}};
+@define-color t_error   {{ERROR}};
+
+/* Shell glass: solid tint, each app applies its own opacity with alpha() */
+@define-color t_glass_bg  {{GLASS_BG}};
+@define-color t_glass_fg  {{GLASS_FG}};

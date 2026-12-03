@@ -45,7 +45,7 @@ set_static() {
 mode_select() {
   mapfile -t walls < <(find_images "$WALL_DIR" | sort)
   [ "${#walls[@]}" -eq 0 ] && {
-    notify-send "Wallpaper" "Sin imágenes en $WALL_DIR"
+    notify-send "Wallpaper" "No images in $WALL_DIR"
     exit 1
   }
 
@@ -63,7 +63,7 @@ mode_random() {
   local wall
   wall=$(find_images "$RANDOM_DIR" | shuf -n1)
   [ -z "$wall" ] && {
-    notify-send "Wallpaper" "Sin imágenes en $RANDOM_DIR"
+    notify-send "Wallpaper" "No images in $RANDOM_DIR"
     exit 1
   }
   sleep 2
@@ -79,7 +79,7 @@ mode_video() {
   local vid
   vid=$(find "$VIDEO_DIR" -type f 2>/dev/null | shuf -n1)
   [ -z "$vid" ] && {
-    notify-send "Wallpaper" "Sin vídeos en $VIDEO_DIR"
+    notify-send "Wallpaper" "No videos in $VIDEO_DIR"
     exit 1
   }
 

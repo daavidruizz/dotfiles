@@ -1,19 +1,24 @@
+/* theme colors (t_*): generated in ~/.config/theme/current/colors.css */
+@import url("../theme/current/colors.css");
+
 /* swaync, same look as waybar/rofi. the blur comes from hyprland's layer_rule */
 
 :root {
   /* backgrounds: more opaque than the waybar pills (0.6), readable without blur */
-  --cc-bg: rgba(0, 0, 0, 0.85);
+  --cc-bg: alpha(@t_glass_bg, 0.85);
+  /* swaync's default css only takes "r, g, b" here: kept for the rules not
+     overridden below, the cards themselves use the theme tint */
   --noti-bg: 0, 0, 0;
   --noti-bg-alpha: 0.85;
-  --noti-bg-darker: rgba(0, 0, 0, 0.8);
+  --noti-bg-darker: alpha(@t_glass_bg, 0.8);
   --noti-bg-hover: rgba(255, 255, 255, 0.1);
   --noti-bg-focus: rgba(255, 255, 255, 0.08);
   --noti-close-bg: rgba(255, 255, 255, 0.1);
   --noti-close-bg-hover: rgba(255, 255, 255, 0.3);
   --noti-border-color: rgba(255, 255, 255, 0.15);
-  --text-color: #ffffff;
-  --text-color-disabled: #6c7086;
-  --bg-selected: #88c0d0;
+  --text-color: @t_glass_fg;
+  --text-color-disabled: alpha(@t_glass_fg, 0.55);
+  --bg-selected: @t_accent;
 
   /* rounding 15 for containers like hyprland, 8 for buttons */
   --border-radius: 15px;
@@ -22,6 +27,12 @@
   --notification-icon-size: 48px;
   --font-size-summary: 14px;
   --font-size-body: 13px;
+}
+
+/* floating cards and inline reply: theme tint instead of --noti-bg */
+.notification-row .notification-background .notification,
+.notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button {
+  background: alpha(@t_glass_bg, 0.85);
 }
 
 * {
@@ -42,27 +53,27 @@
 
 /* secondary text */
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
-  color: #d8dee9;
+  color: @t_fg_dim;
 }
 
 .notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
-  color: #d8dee9;
+  color: @t_fg_dim;
   font-weight: normal;
 }
 
 /* critical, same red as waybar */
 .notification-row .notification-background .notification.critical {
-  border: 1px solid rgba(243, 139, 168, 0.8);
+  border: 1px solid alpha(@t_error, 0.8);
 }
 
 /* critical popups almost opaque, the 0.6 of the rest was too see-through */
 .floating-notifications .notification-row .notification-background .notification.critical,
 .floating-notifications .notification-row .notification-background .notification.critical .notification-alt-actions {
-  background: rgba(0, 0, 0, 0.92);
+  background: alpha(@t_glass_bg, 0.92);
 }
 
 .notification-row .notification-background .notification.critical .summary {
-  color: #f38ba8;
+  color: @t_error;
 }
 
 /* control center */
@@ -86,7 +97,7 @@
 
 /* stacked groups: top card opaque so the one below doesn't show through */
 .control-center .notification-group.collapsed .notification-row .notification {
-  background: rgb(28, 28, 28);
+  background: mix(@t_glass_bg, #ffffff, 0.06);
 }
 
 /* no grey bar on keyboard focus */
@@ -108,7 +119,7 @@
   background: rgba(255, 255, 255, 0.1);
   border: none;
   border-radius: 8px;
-  color: #ffffff;
+  color: @t_glass_fg;
   box-shadow: none;
 }
 
@@ -116,7 +127,7 @@
 .notification-action > button:hover,
 .notification-group .notification-group-buttons button:hover {
   background: rgba(255, 255, 255, 0.3);
-  color: #000000;
+  color: @t_glass_bg;
 }
 
 /* title and dnd */
@@ -136,11 +147,11 @@
 }
 
 .widget-dnd > switch:checked {
-  background: #88c0d0;
+  background: @t_accent;
 }
 
 .widget-dnd > switch slider {
-  background: #ffffff;
+  background: @t_glass_fg;
   border-radius: 8px;
 }
 
@@ -167,13 +178,13 @@
 
 .widget-volume scale highlight,
 .widget-slider scale highlight {
-  background: #88c0d0;
+  background: @t_accent;
   border-radius: 8px;
 }
 
 .widget-volume scale slider,
 .widget-slider scale slider {
-  background: #ffffff;
+  background: @t_glass_fg;
   border: none;
   border-radius: 8px;
   box-shadow: none;

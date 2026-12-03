@@ -31,7 +31,7 @@
   "hide-on-action": true,
   "keyboard-shortcuts": true,
   "script-fail-notify": true,
-  "text-empty": "Sin notificaciones",
+  "text-empty": "No notifications",
   "widgets": [
     "volume",
     "title",
@@ -40,51 +40,51 @@
   ],
   "widget-config": {
     "volume": {
-      "label": "󰕾  Volumen",
+      "label": "󰕾  Volume",
       "show-per-app": false
     },
     "title": {
-      "text": "Notificaciones",
+      "text": "Notifications",
       "clear-all-button": true,
-      "button-text": "Borrar todo"
+      "button-text": "Clear all"
     },
     "dnd": {
-      "text": "No molestar"
+      "text": "Do not disturb"
     },
     "notifications": {
       "vexpand": true
     }
   },
   "scripts": {
-    "snd-bt-conectado": {
+    "snd-bt-connected": {
       "category": "^device\\.added$",
       "exec": "~/.config/swaync/scripts/play-sound.sh device-added"
     },
-    "snd-bt-desconectado": {
+    "snd-bt-disconnected": {
       "category": "^device\\.removed$",
       "exec": "~/.config/swaync/scripts/play-sound.sh device-removed"
     },
-    "snd-cargador-on": {
+    "snd-charger-on": {
       "category": "^power\\.plugged$",
       "exec": "~/.config/swaync/scripts/play-sound.sh power-plug"
     },
-    "snd-cargador-off": {
+    "snd-charger-off": {
       "category": "^power\\.unplugged$",
       "exec": "~/.config/swaync/scripts/play-sound.sh power-unplug"
     },
-    "snd-bateria-baja": {
+    "snd-battery-low": {
       "category": "^power\\.low$",
       "exec": "~/.config/swaync/scripts/play-sound.sh dialog-warning"
     },
-    "snd-bateria-critica": {
+    "snd-battery-critical": {
       "category": "^power\\.critical$",
       "exec": "~/.config/swaync/scripts/play-sound.sh dialog-error"
     },
-    "snd-bateria-llena": {
+    "snd-battery-full": {
       "category": "^power\\.full$",
       "exec": "~/.config/swaync/scripts/play-sound.sh complete"
     },
-    "snd-critica": {
+    "snd-critical": {
       "urgency": "Critical",
       "exec": "~/.config/swaync/scripts/play-sound.sh dialog-warning"
     },

@@ -1,3 +1,6 @@
+/* theme colors (t_*): generated in ~/.config/theme/current/colors.css */
+@import url("../theme/current/colors.css");
+
 * {
     border: none;
     border-radius: 0;
@@ -10,7 +13,7 @@
 
 #waybar {
     background-color: transparent;
-    color: #ffffff;
+    color: @t_glass_fg;
     border: 0px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
 }
@@ -43,8 +46,8 @@
 #custom-notification,
 #battery,
 #tray {
-    background: rgba(0, 0, 0, 0.6);
-    color: #ffffff;
+    background: alpha(@t_glass_bg, 0.6);
+    color: @t_glass_fg;
     padding: 0px 10px;
     margin: 8px 3px;
     border-radius: 8px;
@@ -55,13 +58,13 @@
 }
 
 /* Battery states */
-#battery.warning:not(.charging) { color: #f9e2af; }
-#battery.critical:not(.charging) { color: #f38ba8; }
-#battery.charging { color: #a6e3a1; }
+#battery.warning:not(.charging) { color: @t_warning; }
+#battery.critical:not(.charging) { color: @t_error; }
+#battery.charging { color: @t_success; }
 
 #custom-vpn {
-  background: rgba(0, 0, 0, 0.6);
-  color: #ffffff;
+  background: alpha(@t_glass_bg, 0.6);
+  color: @t_glass_fg;
   padding: 0px 10px;
   margin: 8px 3px;
   border-radius: 8px;
@@ -71,10 +74,10 @@
 }
 
 /* Bluetooth states */
-#bluetooth.connected    { color: #a6e3a1; }
-#bluetooth.disconnected { color: #ffffff; }
-#bluetooth.disabled     { color: #6c7086; }
-#bluetooth.off          { color: #f38ba8; }
+#bluetooth.connected    { color: @t_success; }
+#bluetooth.disconnected { color: @t_glass_fg; }
+#bluetooth.disabled     { color: alpha(@t_glass_fg, 0.55); }
+#bluetooth.off          { color: @t_error; }
 
 /* Hover */
 #custom-archicon:hover,
@@ -106,7 +109,7 @@
 /* Workspaces */
 #workspaces button {
     background: rgba(255, 255, 255, 0.1);
-    color: #ffffff;
+    color: @t_glass_fg;
     padding: 4px 8px;
     margin: 2px 4px;
     border-radius: 8px;
@@ -116,18 +119,18 @@
 
 #workspaces button.active {
     background: rgba(255, 255, 255, 0.3);
-    color: #000000;
+    color: @t_glass_bg;
 }
 
 tooltip {
-    background: rgba(0, 0, 0, 0.6);
+    background: alpha(@t_glass_bg, 0.6);
     border: 2px solid rgba(255, 255, 255, 0.4);
     border-radius: 10px;
     padding: 4px;
 }
 
 tooltip label {
-    color: #ffffff;
+    color: @t_glass_fg;
     font-family: "Symbols Nerd Font Mono", "JetBrainsMono Nerd Font Mono";
     font-size: 13px;
     padding: 6px 10px;

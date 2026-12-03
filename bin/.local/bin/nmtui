@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Wrapper: nmtui with dark windows and a readable selection.
+# newt (nmtui's TUI library) defaults to white text on blue/grey/red, which is
+# unreadable with pastel terminal palettes. NEWT_COLORS uses ANSI color names,
+# so it follows the terminal colors of the active theme. "default" is the
+# terminal's own background (TERM_BG of the theme, same as nvim); "black"
+# would be color0, a grey in some themes. Format: element=fg,bg
+NEWT_COLORS=$(
+	IFS=:
+	# shellcheck disable=SC2054 # commas are part of newt syntax (fg,bg), not separators
+	colors=(
+		root=white,default
+		border=gray,default
+		window=white,default
+		shadow=black,black
+		title=cyan,default
+		roottext=lightgray,default
+		label=white,default
+		listbox=white,default
+		actlistbox=black,cyan
+		sellistbox=cyan,default
+		actsellistbox=black,cyan
+		textbox=white,default
+		acttextbox=black,cyan
+		entry=white,gray
+		disentry=gray,default
+		button=black,lightgray
+		actbutton=black,cyan
+		compactbutton=white,default
+		checkbox=white,default
+		actcheckbox=black,cyan
+		helpline=white,default
+		emptyscale=,gray
+		fullscale=,cyan
+	)
+	echo "${colors[*]}"
+)
+export NEWT_COLORS
+exec /usr/bin/nmtui "$@"

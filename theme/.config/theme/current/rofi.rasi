@@ -1,0 +1,17 @@
+/* GENERATED from themes/<theme>.conf + templates/rofi.rasi — do not edit by hand.
+ * Theme variables for rofi. Imported by rofi/template/glass.rasi. */
+* {
+    t-bg:       #191919;
+    t-fg:       #f6f6ee;
+    t-fg-dim:   #c4c4b5;
+    t-muted:    #615e4b;
+    t-accent:   #9c64fe;
+    t-red:      #f3005f;
+    t-green:    #97e023;
+    t-yellow:   #dfd561;
+
+    /* shell glass: rasi has no alpha(), the 99 suffix is 60% opacity like the waybar pills */
+    t-glass-bg: #19191999;
+    t-glass-fg: #f6f6ee;
+    t-glass-fg-dim: #f6f6ee8c;   /* 55%: disabled / placeholder text on glass */
+}

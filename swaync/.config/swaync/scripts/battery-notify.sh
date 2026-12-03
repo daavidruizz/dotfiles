@@ -23,7 +23,7 @@ rd() { [[ -r "$1" ]] && cat "$1"; }
 
 notify() { # <category> <urgency> <icon> <title> <body> [sync-id]
 	((QUIET)) && return 0
-	local args=(-a "Batería" -c "$1" -u "$2" -i "$3")
+	local args=(-a "Battery" -c "$1" -u "$2" -i "$3")
 	[[ -n "${6:-}" ]] && args+=(-h "string:x-canonical-private-synchronous:$6")
 	notify-send "${args[@]}" "$4" "$5"
 }
@@ -43,14 +43,14 @@ capacity() { # <dir> -> number or empty
 	esac
 }
 
-# "17 %", or "nivel bajo" / "nivel crítico" if there's only capacity_level
+# "17 %", or "low level" / "critical level" if there's only capacity_level
 level_text() { # <dir> <cap> <low|crit>
 	if [[ -n "$(rd "$1/capacity")" ]]; then
 		echo "$2 %"
 	elif [[ "$3" == crit ]]; then
-		echo "nivel crítico"
+		echo "critical level"
 	else
-		echo "nivel bajo"
+		echo "low level"
 	fi
 }
 
@@ -78,10 +78,10 @@ check() {
 		if [[ -n "$ac_prev" && "$ac" != "$ac_prev" ]]; then
 			if ((ac)); then
 				notify power.plugged normal battery-level-100-plugged-in-symbolic \
-					"Cargador conectado" "Batería: ${cap:-?} %" power-source
+					"Charger connected" "Battery: ${cap:-?} %" power-source
 			else
 				notify power.unplugged normal battery-level-50-symbolic \
-					"Cargador desconectado" "Batería: ${cap:-?} %" power-source
+					"Charger disconnected" "Battery: ${cap:-?} %" power-source
 			fi
 		fi
 		ac_prev="$ac"
@@ -101,7 +101,7 @@ check() {
 			label="$(rd "$d/model_name")"
 			label="${label:-$name}"
 		else
-			label="Batería"
+			label="Battery"
 		fi
 
 		# full, once per charge
@@ -110,7 +110,7 @@ check() {
 				if [[ -z "${full_sent[$name]:-}" ]]; then
 					full_sent[$name]=1
 					notify power.full normal battery-level-100-charged-symbolic \
-						"Batería completa" "Ya puedes desconectar el cargador"
+						"Battery full" "You can unplug the charger"
 				fi
 			else
 				unset "full_sent[$name]"
@@ -128,11 +128,11 @@ check() {
 			if [[ "$new" == crit && "$prev" != crit ]]; then
 				lvl[$name]=crit
 				notify power.critical critical battery-level-10-symbolic \
-					"Batería crítica" "$label: $(level_text "$d" "$cap" crit)" "batt-$name"
+					"Battery critical" "$label: $(level_text "$d" "$cap" crit)" "batt-$name"
 			elif [[ "$new" == low && "$prev" == ok ]]; then
 				lvl[$name]=low
 				notify power.low normal battery-level-20-symbolic \
-					"Batería baja" "$label: $(level_text "$d" "$cap" low)" "batt-$name"
+					"Battery low" "$label: $(level_text "$d" "$cap" low)" "batt-$name"
 			fi
 		fi
 	done

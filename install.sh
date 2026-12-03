@@ -18,7 +18,7 @@ DRY_RUN=false
 STOW_ONLY=false
 declare -a ONLY_MODULES=()
 declare -a FAILED=()
-declare -a ALL_MODULES=(hypr waybar swaync rofi nwg-dock kitty wlogout hyprshutdown thunar easyeffects fastfetch btop gtk nvim swayosd vim yazi bash qt environment.d bin)
+declare -a ALL_MODULES=(theme hypr waybar swaync rofi nwg-dock kitty wlogout hyprshutdown thunar easyeffects fastfetch btop gtk nvim swayosd vim yazi bash qt environment.d bin)
 
 # -------------------------------------------------------
 # interactive menu if no args

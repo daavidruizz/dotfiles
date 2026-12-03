@@ -24,18 +24,18 @@ handle() {
 	last[$path]="$state"
 
 	name="$(bt_prop "$path" Alias)"
-	name="${name:-Dispositivo Bluetooth}"
+	name="${name:-Bluetooth device}"
 	icon="$(bt_prop "$path" Icon)"
 
 	# synchronous hint so connect/disconnect replace each other
 	if [[ "$state" == true ]]; then
 		notify-send -a "Bluetooth" -c device.added -i "${icon:-bluetooth-active-symbolic}" \
 			-h "string:x-canonical-private-synchronous:bt-$path" \
-			"Bluetooth conectado" "$name"
+			"Bluetooth connected" "$name"
 	else
 		notify-send -a "Bluetooth" -c device.removed -i "${icon:-bluetooth-disabled-symbolic}" \
 			-h "string:x-canonical-private-synchronous:bt-$path" \
-			"Bluetooth desconectado" "$name"
+			"Bluetooth disconnected" "$name"
 	fi
 }
 

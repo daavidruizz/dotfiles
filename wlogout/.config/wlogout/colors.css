@@ -1,14 +1,18 @@
 /*
-* blue palette
-*/
-@define-color background #1a110f;
-@define-color surface #271d1b;
-@define-color surface_high #322825;
-@define-color primary #7db3d3;       /* main blue */
-@define-color primary_dark #4a90b8;  /* dark blue */
-@define-color on_primary #ffffff;    /* text on blue */
-@define-color secondary #9bb8d3;     /* light blue */
-@define-color outline #6b8ca3;       /* borders */
-@define-color error #ff6b6b;         /* power off */
-@define-color warning #ffb347;       /* logout */
-@define-color text #f1dfda;          /* text */
+ * wlogout colors, mapped from the color theme
+ * (~/.config/theme/current/colors.css, generated). Names kept from the old
+ * pywal/matugen palette so style.css doesn't change.
+ */
+@import url("../theme/current/colors.css");
+
+@define-color background    @t_glass_bg;
+@define-color surface       @t_bg1;
+@define-color surface_high  @t_bg3;
+@define-color primary       @t_accent;
+@define-color primary_dark  shade(@t_accent, 0.75);
+@define-color on_primary    @t_accent_fg;
+@define-color secondary     @t_fg_dim;
+@define-color outline       @t_muted;
+@define-color error         @t_error;
+@define-color warning       @t_warning;
+@define-color text          @t_glass_fg;

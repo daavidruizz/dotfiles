@@ -1,2 +1,2 @@
-/* Overrides de usuario para libadwaita / GTK4: misma paleta que GTK3 */
+/* libadwaita / GTK4 user overrides: same mapping as GTK3 */
 @import '../gtk-3.0/colors.css';
