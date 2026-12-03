@@ -433,6 +433,21 @@ for module in "${MODULES[@]}"; do
   [[ "$module" == "swaync" ]] && link_swaync_config
 done
 
+# theme: current/ (what the apps read) is generated, not in git, so each
+# machine keeps its own theme. Regenerate it: keeps the theme chosen on this
+# machine (catppuccin-mocha on a fresh install) and picks up template changes.
+init_theme() {
+  if run "$DOTFILES/hypr/.config/hypr/scripts/set_theme.sh" --init; then
+    ok "theme/current ($(cat "$HOME/.config/theme/current/THEME" 2>/dev/null))"
+  else
+    fail "theme/current (set_theme.sh --init)"
+  fi
+}
+
+for module in "${MODULES[@]}"; do
+  [[ "$module" == "theme" ]] && init_theme
+done
+
 # -------------------------------------------------------
 # 5. WALLPAPERS (copied, not stowed)
 # -------------------------------------------------------

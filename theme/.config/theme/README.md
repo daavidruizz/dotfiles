@@ -19,7 +19,9 @@ current/                  ficheros generados del tema activo (los que leen las a
 | `current/` | Salida generada del tema activo. **No editar a mano.** |
 | `current/THEME` | Nombre del tema activo (`monokai-soda`). |
 
-`current/` está versionado para que un clon nuevo funcione sin generar nada.
+`current/` **no está en git**: cada máquina tiene su tema. `install.sh` lo genera (`set_theme.sh --init`)
+con el tema que ya tuviera la máquina, o `catppuccin-mocha` en una instalación nueva. Tras un `git pull`
+que cambie plantillas o paletas: `bash install.sh --stow-only` o `set_theme.sh --init`.
 
 ## Quién lee qué
 
@@ -34,7 +36,7 @@ current/                  ficheros generados del tema activo (los que leen las a
 | Rofi | `current/rofi.rasi` | `@import` en `rofi/template/glass.rasi` (`@t-accent`…) | nada, lo lee al abrir |
 | Kitty | `current/kitty.conf` | `include` en `kitty/kitty.conf` | `pkill -SIGUSR1 kitty` |
 | Qt (Kvantum) | `current/kvantum/` | `~/.config/Kvantum/KvTheme` → enlace a `current/kvantum` | reiniciar la app |
-| btop | `btop.conf` | `set_theme.sh` escribe `BTOP_THEME` en `color_theme` | btop lo relee al abrir |
+| btop | `btop/themes/current.theme` | `btop.conf` siempre dice `color_theme = "current"`; `set_theme.sh` enlaza `current.theme` (local, fuera de git) al tema `BTOP_THEME`. `Default` no tiene fichero y va por nombre | btop lo relee al abrir |
 | gsettings | — | `THEME_VARIANT` (`dark`/`light`) → `color-scheme`, `gtk-theme` y `settings.ini` (lo aplica `set_theme.sh`) | inmediato |
 
 Ojo con las rutas: los imports CSS de GTK pueden ser relativos (`../theme/current/…`, GTK normaliza la
@@ -56,7 +58,7 @@ El script (`hypr/.config/hypr/scripts/set_theme.sh`):
 1. Carga la paleta (`source themes/<tema>.conf`).
 2. Rellena cada plantilla de `templates/` (`{{KEY}}` → valor) en una carpeta temporal y, si todo va
    bien, la cambia por `current/`. Si a la paleta le falta una clave, se para sin tocar nada.
-3. Escribe `color_theme` en `btop.conf` y aplica `THEME_VARIANT` a gsettings y `settings.ini`.
+3. Enlaza el tema de btop (`themes/current.theme`) y aplica `THEME_VARIANT` a gsettings y `settings.ini`.
 4. Recarga Kitty, Waybar y swaync, y reinicia SwayOSD y el dock. Las apps GTK/Qt abiertas lo cogen al reiniciarlas.
 
 Los iconos del selector se dibujan desde cada paleta (fondo + acento, rojo, verde, amarillo, cian y

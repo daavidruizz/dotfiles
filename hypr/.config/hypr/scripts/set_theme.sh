@@ -16,6 +16,8 @@
 #   set_theme.sh --list       list available themes
 #   set_theme.sh --current    print the active theme
 #   set_theme.sh --session    re-apply gsettings of the active theme (autostart)
+#   set_theme.sh --init       generate current/ without reloading anything
+#                             (install.sh: active theme, or the default one)
 # ─────────────────────────────────────────────────────────────
 
 set -euo pipefail
@@ -26,8 +28,10 @@ readonly THEMES_DIR="$ROOT_DIR/themes"
 readonly TEMPLATES_DIR="$ROOT_DIR/templates"
 readonly OUTPUT_DIR="$ROOT_DIR/current"
 readonly BTOP_CONF="$HOME/.config/btop/btop.conf"
+readonly BTOP_THEMES_DIR="$HOME/.config/btop/themes"
 readonly GTK_SETTINGS=("$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini")
 readonly PREVIEW_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/theme-previews"
+readonly DEFAULT_THEME="catppuccin-mocha" # used when no theme was ever applied
 
 # picker look: same rofi theme (glass), bigger icons so the swatches are visible
 readonly ROFI_STYLE='element-icon { size: 2.4em; } element { padding: 8px 12px; } element-text { vertical-align: 0.5; }'
@@ -161,11 +165,25 @@ render_all() {
 
 # ── Settings that don't come from templates ──
 
-# btop has no include: write the theme name into btop.conf.
+# btop has no include and rewrites btop.conf itself on exit, so the theme name
+# can't live there: btop.conf always says "current", and themes/current.theme
+# is a link (local, gitignored) to the theme's file. "Default" is built into
+# btop and has no file, so that one is written by name.
 # --follow-symlinks keeps the stow link instead of replacing it with a copy.
 apply_btop() {
+    local link="$BTOP_THEMES_DIR/current.theme" name=current file=""
     [[ -f $BTOP_CONF ]] || return 0
-    sed -i --follow-symlinks "s|^color_theme = .*|color_theme = \"$BTOP_THEME\"|" "$BTOP_CONF"
+    for file in "$BTOP_THEMES_DIR/$BTOP_THEME.theme" "/usr/share/btop/themes/$BTOP_THEME.theme" ""; do
+        [[ -f $file ]] && break
+    done
+    if [[ -n $file ]]; then
+        ln -sfn "$file" "$link"
+    else
+        [[ $BTOP_THEME == Default ]] || echo "set_theme: btop theme '$BTOP_THEME' not found, using Default" >&2
+        rm -f "$link"
+        name=Default
+    fi
+    sed -i --follow-symlinks "s|^color_theme = .*|color_theme = \"$name\"|" "$BTOP_CONF"
 }
 
 # Dark or light: libadwaita/GTK on Wayland read gsettings, XWayland apps
@@ -236,6 +254,12 @@ case "${1:-}" in
     [[ -n $theme ]] || die "no active theme (missing $OUTPUT_DIR/THEME)"
     load_palette "$theme"
     apply_gtk_variant
+    ;;
+--init)
+    theme=$(current_theme)
+    load_palette "${theme:-$DEFAULT_THEME}"
+    render_all "${theme:-$DEFAULT_THEME}"
+    apply_btop
     ;;
 "")
     theme=$(pick_theme) || exit 0 # rofi closed with Esc
