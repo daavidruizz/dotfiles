@@ -4,7 +4,7 @@
 # plus mouse/keyboard. the msi has no battery so it just watches
 # peripherals, whatever shows up in /sys/class/power_supply.
 #
-# thresholds: BAT_LOW (20) and BAT_CRIT (10)
+# thresholds: BAT_LOW (20), BAT_CRIT (10) and BAT_HIGH (80, charging notice)
 # categories: power.plugged, power.unplugged, power.low, power.critical, power.full
 # test: POWER_SUPPLY_DIR=<fake power_supply tree>
 set -u
@@ -12,10 +12,12 @@ set -u
 PS_DIR="${POWER_SUPPLY_DIR:-/sys/class/power_supply}"
 LOW="${BAT_LOW:-20}"
 CRIT="${BAT_CRIT:-10}"
+HIGH="${BAT_HIGH:-80}"
 REARM=5 # hysteresis, re-arm above LOW+REARM or when charging
 
 declare -A lvl       # supply -> ok|low|crit, last notified level
 declare -A full_sent # supply -> 1 if full was already sent this charge
+declare -A below_high # supply -> 1 if seen under HIGH, arms the HIGH notice
 ac_prev=""
 QUIET=0 # 1 = first pass, just init state
 
@@ -41,6 +43,17 @@ capacity() { # <dir> -> number or empty
 	Low) echo "$LOW" ;;
 	Normal | High | Full) echo 100 ;;
 	esac
+}
+
+# adwaita icon for the real level, rounded to tens: 19 -> battery-level-20[-suffix]-symbolic
+# suffix: charging, plugged-in (no charging variant at 100, falls back to plugged-in)
+bat_icon() { # <cap> [suffix]
+	local c="${1:-50}" sfx="${2:-}"
+	c=$(((c + 5) / 10 * 10))
+	((c > 100)) && c=100
+	((c < 0)) && c=0
+	[[ "$sfx" == charging && $c -eq 100 ]] && sfx=plugged-in
+	echo "battery-level-${c}${sfx:+-$sfx}-symbolic"
 }
 
 # "17 %", or "low level" / "critical level" if there's only capacity_level
@@ -77,10 +90,10 @@ check() {
 		cap="$(capacity "$sys_dir")"
 		if [[ -n "$ac_prev" && "$ac" != "$ac_prev" ]]; then
 			if ((ac)); then
-				notify power.plugged normal battery-level-100-plugged-in-symbolic \
+				notify power.plugged normal "$(bat_icon "$cap" charging)" \
 					"Charger connected" "Battery: ${cap:-?} %" power-source
 			else
-				notify power.unplugged normal battery-level-50-symbolic \
+				notify power.unplugged normal "$(bat_icon "$cap")" \
 					"Charger disconnected" "Battery: ${cap:-?} %" power-source
 			fi
 		fi
@@ -106,6 +119,15 @@ check() {
 
 		# full, once per charge
 		if [[ "$scope" != Device ]]; then
+			# HIGH while charging, only if it crossed it (plugging in at 90 says nothing)
+			if ((cap < HIGH)); then
+				below_high[$name]=1
+			elif [[ "$status" == Charging && -n "${below_high[$name]:-}" ]]; then
+				unset "below_high[$name]"
+				notify power.full normal "$(bat_icon "$cap" charging)" \
+					"Battery at $cap %" "Unplug now to extend battery life"
+			fi
+
 			if [[ "$status" == Full ]]; then
 				if [[ -z "${full_sent[$name]:-}" ]]; then
 					full_sent[$name]=1
@@ -127,11 +149,11 @@ check() {
 			((cap <= CRIT)) && new=crit
 			if [[ "$new" == crit && "$prev" != crit ]]; then
 				lvl[$name]=crit
-				notify power.critical critical battery-level-10-symbolic \
+				notify power.critical critical "$(bat_icon "$cap")" \
 					"Battery critical" "$label: $(level_text "$d" "$cap" crit)" "batt-$name"
 			elif [[ "$new" == low && "$prev" == ok ]]; then
 				lvl[$name]=low
-				notify power.low normal battery-level-20-symbolic \
+				notify power.low normal "$(bat_icon "$cap")" \
 					"Battery low" "$label: $(level_text "$d" "$cap" low)" "batt-$name"
 			fi
 		fi

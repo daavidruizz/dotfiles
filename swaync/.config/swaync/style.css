@@ -24,7 +24,7 @@
   --border-radius: 15px;
   --border: 1px solid var(--noti-border-color);
 
-  --notification-icon-size: 48px;
+  --notification-icon-size: 40px;
   --font-size-summary: 14px;
   --font-size-body: 13px;
 }
